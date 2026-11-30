@@ -499,7 +499,6 @@
    两条动画分别只碰 transform 和 opacity，都留在合成线程上。 */
 .animate-rain-layer {
   animation: rain-fall var(--rain-fall) linear infinite;
-  will-change: transform;
 }
 
 .rain-paused .animate-rain-layer,
@@ -555,6 +554,17 @@ a.channel-card:active .channel-line {
 a.channel-card:hover .channel-arrow,
 a.channel-card:focus-visible .channel-arrow {
   transform: translateX(0.25rem);
+}
+a.channel-card {
+  -webkit-backdrop-filter: blur(8px) saturate(1.35);
+  backdrop-filter: blur(8px) saturate(1.35);
+}
+@media (pointer: fine) {
+  a.channel-card:hover,
+  a.channel-card:focus-visible {
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+  }
 }
 a.channel-card:hover,
 a.channel-card:focus-visible {
@@ -654,11 +664,24 @@ a.channel-card:focus-visible::after {
 }
 
 .portrait-still {
-  object-view-box: inset(19% 29% 14% 29%);
+  /* 留出静帧原有的透明边，身体不再顶满画框。落地影跟着透明通道，不另铺一块底板。 */
+  object-view-box: inset(12% 22% 8% 22%);
+  filter: drop-shadow(0 16px 14px rgba(8, 6, 16, 0.32));
 }
 
 .hero-wash {
   pointer-events: none;
+  left: 0;
+  right: 0;
+  width: 100vw;
+  height: min(46rem, 78vh);
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  background:
+    radial-gradient(ellipse 78% 62% at 30% -6%, color-mix(in srgb, var(--lab-primary) 30%, transparent), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 74% -10%, color-mix(in srgb, var(--lab-accent-glow) 22%, transparent), transparent 74%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 24%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 24%, transparent 100%);
 }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-wash {

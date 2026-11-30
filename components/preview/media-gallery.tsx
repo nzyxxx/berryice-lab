@@ -17,10 +17,7 @@ const PORTRAIT = {
 export function MediaGallery({ updates }: { updates: readonly HomeUpdate[] }) {
   return (
     <main id="main" className="relative mx-auto w-full min-w-0 max-w-6xl flex-1 px-5 pb-8 sm:px-6">
-      <div
-        aria-hidden
-        className="hero-wash pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_srgb,var(--lab-primary)_28%,transparent),transparent_62%)]"
-      />
+      <div aria-hidden className="hero-wash pointer-events-none absolute top-0 -z-10" />
       <div className="grid grid-cols-[minmax(0,max-content)_minmax(11.5rem,1fr)] items-end gap-x-4 gap-y-6 pt-4 lg:grid-cols-12 lg:items-start lg:gap-x-10 lg:pt-10">
         <figure className="col-start-1 row-start-1 min-w-0 lg:col-span-4 lg:row-span-2">
           <Link
@@ -38,7 +35,7 @@ export function MediaGallery({ updates }: { updates: readonly HomeUpdate[] }) {
                 height={PORTRAIT.height}
                 decoding="async"
                 fetchPriority="low"
-                className="portrait-still h-auto max-h-72 w-auto min-w-0 max-w-full object-contain sm:max-h-80 lg:max-h-[68vh] lg:w-full lg:max-w-full"
+                className="portrait-still h-auto max-h-64 w-auto min-w-0 max-w-full object-contain sm:max-h-72 lg:max-h-[52vh] lg:w-full lg:max-w-full"
               />
             </Tilt>
           </Link>
