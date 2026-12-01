@@ -25,11 +25,8 @@ test("the homepage does not explain the build to visitors", () => {
   assert.match(source, /最新动态/);
   assert.doesNotMatch(source, /<Tilt>/);
   assert.match(stage, /home-neo-chinese-v1\.webp/);
-  assert.match(stage, /home-neo-chinese-v2\.glb/);
-  assert.match(stage, /AgXToneMapping/);
-  assert.doesNotMatch(stage, /RoomEnvironment/);
-  assert.match(stage, /setMeshoptDecoder/);
-  assert.match(stage, /prefers-reduced-motion/);
+  assert.doesNotMatch(stage, /three|canvas|OrbitControls|拖动旋转|home-neo-chinese-v2\.glb/);
+  assert.doesNotMatch(stage, /<Tilt>/);
   assert.match(source, /\/dafeiyu\?character=xiaomei/);
   assert.doesNotMatch(source + stage, /awm\.webp/);
   assert.doesNotMatch(source + stage, /idle-candd-24\.webp/);
