@@ -21,7 +21,7 @@ test("人名保持展示字号，聚光离开会灭，循环在减少动效时�
   assert.match(home, /whitespace-nowrap text-display-hero/);
   assert.match(home, /minmax\(11\.5rem,1fr\)/);
   assert.equal(home.includes("text-[1.7rem]"), false);
-  assert.match(home, /home-neo-chinese-v1.webp/);
+  assert.match(await readFile(path.join(root, "components/preview/home-figure-stage.tsx"), "utf8"), /home-neo-chinese-v1.webp/);
   assert.match(play, /spotLeave/);
   assert.match(play, /dataset\.lit = "false"/);
   assert.match(play, /animation = "none"/);

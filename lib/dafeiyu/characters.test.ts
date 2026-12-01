@@ -157,6 +157,7 @@ test("小莓清单是她自己的成片，空包规则还在，占位图不是�
   );
   const names = readdirSync(new URL("public/characters/xiaomei", root)).sort();
   assert.deepEqual(names, [
+    "home-neo-chinese-v1.glb",
     "home-neo-chinese-v1.webp",
     "idle-candd-24-still-clear.webp",
     "idle-candd-24-still-hi.webp",
@@ -207,6 +208,8 @@ test("小莓清单是她自己的成片，空包规则还在，占位图不是�
   assert.equal(hi2.frames, 0);
   assert.equal(hi2.sha256, "2319d727b995014f231e7c62c27aa004eea210c6f8df8b9953cb8c5413c23798");
   assert.notEqual(hi2.sha256, hi.sha256);
+  const homeGlb = readFileSync(new URL("public/characters/xiaomei/home-neo-chinese-v1.glb", root));
+  assert.equal(createHash("sha256").update(homeGlb).digest("hex"), "270bd6f201d6d9837de8352e8ffe14585b9a4722d88166ec4b359dc344d9f7a5");
   const homeNeo = webpTimeline(new URL("public/characters/xiaomei/home-neo-chinese-v1.webp", root));
   assert.deepEqual([homeNeo.width, homeNeo.height], [1920, 2560]);
   assert.equal(homeNeo.frames, 0);

@@ -15,6 +15,8 @@ test("动效笔记写明落点，解码和打字不进首页标题", async () =>
   assert.equal(stage.includes("data-demo="), true);
   assert.equal(home.includes("setInterval"), false);
   assert.match(home, /text-display-hero/);
-  assert.equal(home.includes("home-neo-chinese-v1.webp"), true);
+  const figure = await readFile(path.join(root, "components/preview/home-figure-stage.tsx"), "utf8");
+  assert.equal(figure.includes("home-neo-chinese-v1.webp"), true);
+  assert.equal(figure.includes("idle-candd-24.webp"), false);
   assert.equal(home.includes("idle-candd-24.webp"), false);
 });
