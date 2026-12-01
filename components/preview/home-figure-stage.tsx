@@ -3,7 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-const MODEL = "/characters/xiaomei/home-neo-chinese-v1.glb";
+const MODEL = "/characters/xiaomei/home-neo-chinese-v2.glb";
 
 function subscribeMotion(onChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -39,7 +39,6 @@ export function HomeFigureStage() {
         const THREE = await import("three");
         const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
         const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
-        const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
         const { MeshoptDecoder } = await import("meshoptimizer");
         if (disposed) return;
         await MeshoptDecoder.ready;
@@ -53,11 +52,11 @@ export function HomeFigureStage() {
         });
         renderer.setClearColor(0x000000, 0);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.05;
+        renderer.toneMapping = THREE.AgXToneMapping;
+        renderer.toneMappingExposure = 1.32;
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
+        const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 40);
         const controls = new OrbitControls(camera, canvas);
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
@@ -67,16 +66,36 @@ export function HomeFigureStage() {
         canvas.style.touchAction = "pan-y";
 
         const pmrem = new THREE.PMREMGenerator(renderer);
-        const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        const envScene = new THREE.Scene();
+        envScene.add(new THREE.Mesh(
+          new THREE.BoxGeometry(12, 9, 12),
+          new THREE.MeshBasicMaterial({ color: 0x16141c, side: THREE.BackSide })
+        ));
+        const ceilingWarmPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(6, 4),
+          new THREE.MeshBasicMaterial({ color: 0xf2d7b6 })
+        );
+        ceilingWarmPanel.position.set(0.6, 4.2, 2.0);
+        ceilingWarmPanel.rotation.x = 1.35;
+        const backCoolPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(8, 5),
+          new THREE.MeshBasicMaterial({ color: 0x8fb4d8 })
+        );
+        backCoolPanel.position.set(0, 2.2, -5.5);
+        envScene.add(ceilingWarmPanel, backCoolPanel);
+        const environment = pmrem.fromScene(envScene, 0.03).texture;
         scene.environment = environment;
+        scene.environmentIntensity = 0.4;
 
-        const key = new THREE.DirectionalLight(0xfff6ee, 1.2);
-        key.position.set(1.4, 2.6, 2.1);
-        const fill = new THREE.DirectionalLight(0xd5e6ff, 0.42);
-        fill.position.set(-1.8, 1.1, 1.5);
-        const rim = new THREE.DirectionalLight(0x9fdfff, 0.5);
-        rim.position.set(-0.2, 1.5, -2.2);
-        scene.add(key, fill, rim, new THREE.HemisphereLight(0xe7f3ff, 0x161018, 0.38));
+        const key = new THREE.DirectionalLight(0xffe8d2, 0.95);
+        key.position.set(1.45, 3.55, 3.85);
+        const fill = new THREE.DirectionalLight(0xd5e2f4, 0.28);
+        fill.position.set(-2.9, 1.7, 2.1);
+        const rim = new THREE.DirectionalLight(0x9ec4ff, 0.58);
+        rim.position.set(-0.85, 2.5, -3.7);
+        const bounce = new THREE.DirectionalLight(0xffe8dc, 0.16);
+        bounce.position.set(0.15, -1.6, 1.6);
+        scene.add(key, fill, rim, bounce, new THREE.HemisphereLight(0xf0e4d6, 0x121018, 0.38));
 
         const shadowCanvas = document.createElement("canvas");
         shadowCanvas.width = 64;
@@ -102,13 +121,22 @@ export function HomeFigureStage() {
         const gltf = await loader.loadAsync(MODEL);
         if (disposed) return;
         const model = gltf.scene;
+        model.traverse((node) => {
+          const material = (node as { material?: unknown }).material;
+          const list = Array.isArray(material) ? material : material ? [material] : [];
+          for (const item of list) {
+            if (item && typeof item === "object" && "envMapIntensity" in item) {
+              (item as { envMapIntensity: number }).envMapIntensity = 0.4;
+            }
+          }
+        });
         scene.add(model);
 
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
-        const homeTarget = new THREE.Vector3(center.x, box.min.y + size.y * 0.46, center.z);
-        const distance = (size.y * 0.55) / Math.tan(THREE.MathUtils.degToRad(15));
+        const homeTarget = new THREE.Vector3(center.x, box.min.y + size.y * 0.52, center.z);
+        const distance = size.y * 2.28;
         const homePosition = new THREE.Vector3(homeTarget.x, homeTarget.y + size.y * 0.02, homeTarget.z + distance);
         camera.position.copy(homePosition);
         controls.target.copy(homeTarget);
@@ -228,6 +256,11 @@ export function HomeFigureStage() {
               textured.emissiveMap?.dispose();
               textured.dispose();
             }
+          });
+          envScene.traverse((node) => {
+            const mesh = node as { geometry?: { dispose: () => void }; material?: { dispose?: () => void } };
+            mesh.geometry?.dispose();
+            mesh.material?.dispose?.();
           });
           environment.dispose();
           shadowMap.dispose();
