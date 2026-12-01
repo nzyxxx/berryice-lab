@@ -664,8 +664,8 @@ a.channel-card:focus-visible::after {
 }
 
 .portrait-still {
-  /* 留出静帧原有的透明边，身体不再顶满画框。落地影跟着透明通道，不另铺一块底板。 */
-  object-view-box: inset(12% 22% 8% 22%);
+  /* 新图上下透明边约 10%，左右约 23%。取景停在边距里面，双丸子和鞋底不被切掉。 */
+  object-view-box: inset(6% 18% 6% 18%);
   filter: drop-shadow(0 16px 14px rgba(8, 6, 16, 0.32));
 }
 

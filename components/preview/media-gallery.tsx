@@ -5,12 +5,11 @@ import type { HomeUpdate } from "@/lib/content/home-feed";
 import { profileConfig } from "@/lib/site-config";
 import Link from "next/link";
 
-// 1246×1661 按 640×853 静帧的身体占比补了透明边，人物像素没有缩放。
-// 带扩展名的静态图不走首页的 no-store，所以换新文件名，不覆盖已缓存的 hi。
+// 1920×2560 透明底精修。房间动画不挂到首页。
 const PORTRAIT = {
-  src: "/characters/xiaomei/idle-candd-24-still-hi2.webp",
-  width: 1246,
-  height: 1661,
+  src: "/characters/xiaomei/home-neo-chinese-v1.webp",
+  width: 1920,
+  height: 2560,
 } as const;
 
 /** 首页：小莓全身静帧和人名是一幅构图，最新动态靠在旁边。 */
