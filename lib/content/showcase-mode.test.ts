@@ -13,6 +13,8 @@ test("展柜跟着主题，人物不能拖，玻璃层会在离开视口时停�
   assert.match(stage, /pointer-events-none/);
   assert.doesNotMatch(stage, /useState|useTheme|vitrine-switch|雨夜|晴光/);
   assert.match(css, /\.dark \.vitrine-rain \{\s*opacity: 0\.7;/);
+  assert.match(css, /@media \(max-width: 767px\), \(pointer: coarse\)/);
+  assert.match(css, /\.vitrine-placard,\s*\.vitrine-rain/);
   assert.match(css, /-webkit-user-drag:\s*none/);
   assert.doesNotMatch(css, /vitrine-switch/);
   assert.match(glass, /webgl2/);

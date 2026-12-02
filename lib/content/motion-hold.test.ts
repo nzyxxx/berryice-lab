@@ -19,7 +19,7 @@ test("人名保持展示字号，聚光离开会灭，循环在减少动效时�
   const play = await readFile(path.join(root, "components/lab/motion-play.tsx"), "utf8");
   const css = await readFile(path.join(root, "app/globals.css"), "utf8");
   assert.match(home, /whitespace-nowrap text-display-hero/);
-  assert.match(home, /minmax\(11\.5rem,1fr\)/);
+  assert.match(home, /grid-cols-\[10\.5rem_minmax\(0,1fr\)\]/);
   assert.equal(home.includes("text-[1.7rem]"), false);
   assert.match(await readFile(path.join(root, "components/preview/home-figure-stage.tsx"), "utf8"), /home-neo-chinese-v1.webp/);
   assert.match(play, /spotLeave/);
