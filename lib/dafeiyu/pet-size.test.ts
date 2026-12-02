@@ -121,8 +121,7 @@ test("大肥鱼和首页共用夜雨，闪电不跟过来", () => {
   assert.deepEqual(atmosphereForPath("/about"), { rain: false, lightning: false });
   const atmosphere = readFileSync(new URL("../../components/atmosphere/site-atmosphere.tsx", import.meta.url), "utf8");
   assert.match(atmosphere, /atmosphereForPath/);
-  assert.match(atmosphere, /<RainField \/>/);
-  assert.doesNotMatch(atmosphere, /pathname === "\/" \?/);
+  assert.match(atmosphere, /<RainField density=\{pathname === "\/" \? "low" : "normal"\} \/>/);
 });
 
 test("大肥鱼页不写说明，首页不再挂小莓", () => {

@@ -629,11 +629,47 @@ a.channel-card:focus-visible::after {
   );
 }
 .spotlight-pad[data-lit="true"] {
-  background: radial-gradient(
+  background-color: var(--lab-surface-1);
+  background-image: radial-gradient(
     80px circle at var(--spot-x, 50%) var(--spot-y, 30%),
     color-mix(in srgb, var(--lab-primary) 55%, transparent),
     transparent 70%
   );
+}
+.motion-tilt-card {
+  transform: translateZ(24px);
+  box-shadow: 0 18px 28px -18px rgba(15, 18, 24, 0.4);
+}
+.motion-tilt-shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90px circle at var(--tilt-x, 50%) var(--tilt-y, 24%), rgba(186, 230, 253, 0.72), transparent 68%);
+  pointer-events: none;
+}
+.dark .motion-tilt-card {
+  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.72);
+}
+.dark .motion-tilt-shine {
+  background: radial-gradient(90px circle at var(--tilt-x, 50%) var(--tilt-y, 24%), rgba(125, 211, 252, 0.35), transparent 70%);
+}
+.motion-lift {
+  transition: translate 200ms ease-out, box-shadow 200ms ease-out;
+}
+.motion-lift:hover,
+.motion-lift:focus-visible {
+  translate: 0 -4px;
+  box-shadow: 0 12px 20px -16px rgba(15, 18, 24, 0.4);
+}
+.motion-parallax-far,
+.motion-parallax-near {
+  animation: motion-parallax linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 50%;
+}
+.motion-parallax-far { --parallax: 10px; }
+.motion-parallax-near { --parallax: 28px; }
+@keyframes motion-parallax {
+  to { translate: 0 var(--parallax); }
 }
 
 @property --beam {

@@ -1,8 +1,8 @@
 "use client";
 
-import { CountUp, DemoBeam, Magnetic, Marquee, Tilt, TypeCaret, spotLeave, spotMove } from "@/components/lab/motion-play";
+import { CountUp, DemoBeam, Magnetic, Marquee, Tilt, TypeCaret, spotLeave, spotMove, useStagger } from "@/components/lab/motion-play";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const CHAPTERS = [
   {
@@ -10,36 +10,36 @@ const CHAPTERS = [
     en: "Spotlight",
     title: "聚光灯",
     time: "00:24–00:41",
-    body: "视频里，光斑跟着指针在卡片表面移动，离开卡片就灭。这里用径向渐变的圆心写在 --spot-x / --spot-y 上，只在精细指针移动时更新，不另开画布。首页六栏都有这一层。触屏不设坐标，避免手指滚动时乱闪。",
-    where: "首页六栏",
-    href: "/#channels",
+    body: "视频里，光斑跟着指针在卡片表面移动，离开卡片就灭。这里用径向渐变的圆心写在 --spot-x / --spot-y 上，只在精细指针移动时更新，不另开画布。首页栏目已经不跟指针走光。触屏不设坐标。",
+    where: "仅本页演示",
+    href: "#spotlight",
   },
   {
     id: "reveal",
     en: "Scroll Reveal",
     title: "滚动显现",
     time: "00:42–00:56",
-    body: "内容进入视口时再亮起来。六栏默认就是可见的，脚本只在交叉观察命中后加上 is-in，播放一次不透明度。没有脚本、或系统要求减少动效时，不加这个类，栏保持原样。不把首屏文字先藏成透明。",
-    where: "首页六栏",
-    href: "/#channels",
+    body: "内容进入视口时再亮一次。下面这块默认可见，交叉观察命中后加上 is-in。首页栏目的淡入是另一段 CSS，不走这个观察器。减少动效时不加 is-in。",
+    where: "仅本页演示",
+    href: "#reveal",
   },
   {
     id: "beam",
     en: "Border Beam",
     title: "边缘流光",
     time: "00:57–01:07",
-    body: "细光沿边框走一圈。实现是锥形渐变的角度变量 --beam，从 0° 转到 360°，2.6 秒一圈，只画 1px 的环。首页只放在「游戏」那一格，悬停或键盘焦点时才转，移开就停。触屏不转。",
-    where: "首页「游戏」",
-    href: "/games",
+    body: "细光沿边框走一圈。实现是锥形渐变的角度变量 --beam，从 0° 转到 360°，2.6 秒一圈，只画 1px 的环。首页栏目不再走这圈光。离屏或减少动效时停住。",
+    where: "仅本页演示",
+    href: "#beam",
   },
   {
     id: "magnetic",
     en: "Magnetic Button",
     title: "磁吸按钮",
     time: "01:08–01:24",
-    body: "指针靠近按钮约 88px 时，按钮向指针挪一小段；离开这个范围，transform 清空，180ms ease-out 回到原位。它和倾斜不写在同一层，避免两个 transform 互相盖掉。触屏和减少动效直接停在原位。",
-    where: "首页「进小莓的房间」",
-    href: "/dafeiyu?character=xiaomei",
+    body: "指针靠近按钮约 88px 时，按钮向指针挪一小段；离开这个范围，transform 清空，180ms ease-out 回到原位。首页「进小莓的房间」已经不跟指针走。触屏和减少动效停在原位。",
+    where: "仅本页演示",
+    href: "#magnetic",
   },
   {
     id: "story",
@@ -55,9 +55,9 @@ const CHAPTERS = [
     en: "3D Tilt",
     title: "三维倾斜",
     time: "01:47–02:01",
-    body: "视频画面标了 rotateX / rotateY。指针在静帧矩形里的相对位置，映射成大约 ±7° 的旋转，透视 900px。手指不触发。离开画面时 transform 清空。首页人物用这一层，上浮留给六栏，两边不抢同一个 transform。",
-    where: "首页静帧",
-    href: "/",
+    body: "指针在这块里的位置映射成 ±14° 的 rotateX / rotateY，透视 600px。高光跟着指针。首页小莓是静置的高清图，不用这一层。手指和减少动效不触发，离开时回到平放。",
+    where: "仅本页演示",
+    href: "#tilt",
   },
   {
     id: "scramble",
@@ -73,18 +73,18 @@ const CHAPTERS = [
     en: "Shimmer",
     title: "流光扫过",
     time: "02:19–02:36",
-    body: "一道柔高光从左扫到右，640ms ease-out，只播一次。首页房间按钮在悬停或焦点时扫过。下面的按钮可以再手动扫一次。它走 CSS 动画，不占空闲帧。",
-    where: "首页房间按钮",
-    href: "/",
+    body: "一道柔高光从左扫到右，640ms ease-out，只播一次。首页房间按钮已经不扫光。下面的按钮可以再手动扫一次。它走 CSS 动画，不占空闲帧。",
+    where: "仅本页演示",
+    href: "#shimmer",
   },
   {
     id: "parallax",
     en: "Parallax",
     title: "视差滚动",
     time: "02:37–02:53",
-    body: "视频里前景和背景速度不同，1x / 0.3x 只是示意。首页人名背后那层光用滚动时间线慢慢下移 28px，人物本身不跟着移出画外。精细指针且没有要求减少动效时才启用。雨幕仍是原来的气候层，这里不加第二层背景。",
-    where: "首页背后的光",
-    href: "/",
+    body: "视频里前景和背景速度不同。首页背后的光不再随滚动下移。下面两条只在这一页用滚动时间线错开速度。雨幕仍是原来的气候层。",
+    where: "仅本页演示",
+    href: "#parallax",
   },
   {
     id: "count",
@@ -100,9 +100,9 @@ const CHAPTERS = [
     en: "Hover Lift",
     title: "悬停上浮",
     time: "03:17–03:35",
-    body: "卡片抬起 0.25rem，并加一层与强调色混在一起的阴影。键盘焦点和悬停同一套。按下时回到原位并略收。减少动效时过渡被压到几乎为零，卡片仍可点。",
-    where: "首页六栏",
-    href: "/#channels",
+    body: "悬停时这块上移 4px，并加一层轻阴影。首页栏目不再上浮，只换边和微光。减少动效时过渡被压掉，卡片仍可点。",
+    where: "仅本页演示",
+    href: "#lift",
   },
   {
     id: "type",
@@ -118,9 +118,9 @@ const CHAPTERS = [
     en: "Stagger",
     title: "错峰",
     time: "03:51–04:06",
-    body: "视频写明间隔 0.05 秒。六栏的 animation-delay 是 0、50、100、150、200、250 毫秒，只改变不透明度，不改位置，所以播完不会把格子顶线错开。减少动效时这段动画被关掉。",
-    where: "首页六栏",
-    href: "/#channels",
+    body: "视频写明间隔 0.05 秒。下面三块的延迟是 0、50、100 毫秒，只改变不透明度。首页栏目不再错峰。减少动效时这段动画被关掉。",
+    where: "仅本页演示",
+    href: "#stagger",
   },
   {
     id: "marquee",
@@ -163,6 +163,8 @@ export function MotionStage({
   channels: number;
   games: number;
 }) {
+  const demoRef = useRef<HTMLDivElement>(null);
+  useStagger(demoRef);
   const [active, setActive] = useState(0);
   const [scrambled, setScrambled] = useState(SCRAMBLE);
   const [typed, setTyped] = useState("");
@@ -219,13 +221,13 @@ export function MotionStage({
 
   return (
     <div className="mt-10 lg:grid lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-7">
+      <div ref={demoRef} className="lg:col-span-7">
         {CHAPTERS.map((chapter, index) => (
           <section key={chapter.id} id={chapter.id} data-chapter={index} className="scroll-mt-24 border-t border-lab-hairline py-10">
             <p className="font-mono text-xs text-lab-ink-subtle">
               {String(index + 1).padStart(2, "0")} · {chapter.en} · {chapter.time}
             </p>
-            <h2 className="mt-2 text-xl font-medium tracking-tight text-lab-ink">{chapter.title}</h2>
+            <h2 className="mt-2 text-xl font-medium tracking-normal text-lab-ink">{chapter.title}</h2>
             <p className="mt-3 max-w-xl text-[15px] leading-7 text-lab-ink-muted">{chapter.body}</p>
             <p className="mt-3 text-sm text-lab-ink-subtle">
               用在{" "}
@@ -240,11 +242,11 @@ export function MotionStage({
                 onPointerMove={spotMove}
                 onPointerLeave={spotLeave}
                 onPointerCancel={spotLeave}
-                className="spotlight-pad relative mt-4 h-24 overflow-hidden rounded-2xl border border-lab-hairline"
+                className="spotlight-pad relative mt-4 h-24 overflow-hidden rounded-2xl border border-lab-hairline bg-lab-surface-1"
               />
             ) : null}
             {chapter.id === "beam" ? (
-              <div data-demo="beam" className="channel-card relative mt-4 h-16 rounded-2xl border border-lab-hairline">
+              <div data-demo="beam" className="channel-card relative mt-4 h-16 rounded-2xl border border-lab-hairline bg-lab-surface-1">
                 <DemoBeam />
               </div>
             ) : null}
@@ -256,11 +258,15 @@ export function MotionStage({
               </Magnetic>
             ) : null}
             {chapter.id === "tilt" ? (
-              <Tilt className="mt-4 w-40">
-                <div data-demo="tilt" className="flex h-24 items-center justify-center rounded-2xl border border-lab-hairline text-sm text-lab-ink">
-                  在这块上移动
-                </div>
-              </Tilt>
+              <div className="mt-4">
+                <Tilt className="motion-tilt w-56" maxDeg={14}>
+                  <div data-demo="tilt" className="motion-tilt-card relative flex h-32 items-center justify-center overflow-hidden rounded-2xl border border-lab-hairline bg-lab-surface-1 text-sm text-lab-ink">
+                    <span aria-hidden className="motion-tilt-shine" />
+                    在这块上移动
+                  </div>
+                </Tilt>
+                <p className="mt-2 text-xs leading-5 text-lab-ink-subtle">触屏或减少动效时，这块保持平放。</p>
+              </div>
             ) : null}
             {chapter.id === "scramble" ? (
               <div className="mt-4" data-demo="scramble">
@@ -330,18 +336,44 @@ export function MotionStage({
                 </button>
               </div>
             ) : null}
-            {chapter.id === "reveal" ? <p data-demo="reveal" className="sr-only">六栏默认可见，is-in 只播放一次</p> : null}
-            {chapter.id === "parallax" ? <p data-demo="parallax" className="sr-only">滚动时间线示例。首页光晕不再漂移</p> : null}
-            {chapter.id === "lift" ? <p data-demo="lift" className="sr-only">悬停示例。首页栏目只换发丝线</p> : null}
-            {chapter.id === "stagger" ? <p data-demo="stagger" className="sr-only">间隔 50 毫秒</p> : null}
+            {chapter.id === "reveal" ? (
+              <div data-stagger data-demo="reveal" className="stagger-item mt-4 flex h-16 items-center rounded-2xl border border-lab-hairline bg-lab-surface-1 px-4 text-sm text-lab-ink">
+                进入视口后亮一次
+              </div>
+            ) : null}
+            {chapter.id === "parallax" ? (
+              <div data-demo="parallax" className="relative mt-4 h-24 overflow-hidden rounded-2xl border border-lab-hairline bg-lab-surface-1">
+                <span className="motion-parallax-far absolute top-4 left-4 h-3 w-24 rounded-full bg-lab-hairline" />
+                <span className="motion-parallax-near absolute top-12 left-4 h-3 w-16 rounded-full bg-lab-primary/70" />
+              </div>
+            ) : null}
+            {chapter.id === "lift" ? (
+              <div data-demo="lift" className="motion-lift mt-4 flex h-16 w-40 items-center justify-center rounded-2xl border border-lab-hairline bg-lab-surface-1 text-sm text-lab-ink">
+                悬停看它抬起
+              </div>
+            ) : null}
+            {chapter.id === "stagger" ? (
+              <div data-demo="stagger" className="mt-4 flex gap-2">
+                {["一", "二", "三"].map((label, item) => (
+                  <span
+                    key={label}
+                    data-stagger
+                    className="stagger-item inline-flex h-11 min-w-11 items-center justify-center rounded-xl border border-lab-hairline bg-lab-surface-1 text-sm text-lab-ink"
+                    style={{ animationDelay: `${item * 50}ms` }}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            ) : null}
             {chapter.id === "story" ? <p data-demo="story" className="sr-only">右侧面板随当前章节更换</p> : null}
           </section>
         ))}
       </div>
       <aside className="mt-8 lg:sticky lg:top-20 lg:col-span-5 lg:mt-0 lg:self-start">
         <div data-demo="story-panel" className="rounded-2xl border border-lab-hairline p-5">
-          <p className="text-[11px] tracking-[0.18em] text-lab-primary">正在读</p>
-          <p className="mt-2 text-xl font-medium tracking-tight text-lab-ink">{CHAPTERS[active]?.title}</p>
+          <p className="text-[11px] tracking-normal text-lab-primary">正在读</p>
+          <p className="mt-2 text-xl font-medium tracking-normal text-lab-ink">{CHAPTERS[active]?.title}</p>
           <p className="mt-3 text-sm leading-relaxed text-lab-ink-muted">{CHAPTERS[active]?.body}</p>
         </div>
       </aside>

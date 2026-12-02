@@ -62,8 +62,16 @@ export function Magnetic({ children, className }: { children: ReactNode; classNa
   );
 }
 
-/** 按指针在这块里的位置做很小的 rotateX / rotateY。 */
-export function Tilt({ children, className }: { children: ReactNode; className?: string }) {
+/** 指针相对中心映射到 ±maxDeg。px/py 是 -0.5..0.5，要乘 2 才到满角。 */
+export function Tilt({
+  children,
+  className,
+  maxDeg = 14,
+}: {
+  children: ReactNode;
+  className?: string;
+  maxDeg?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
 
   function onMove(event: PointerEvent<HTMLSpanElement>) {
@@ -71,11 +79,17 @@ export function Tilt({ children, className }: { children: ReactNode; className?:
     const rect = event.currentTarget.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
-    event.currentTarget.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg)`;
+    const node = event.currentTarget;
+    node.style.transform = `perspective(600px) rotateX(${(-py * 2 * maxDeg).toFixed(2)}deg) rotateY(${(px * 2 * maxDeg).toFixed(2)}deg)`;
+    node.style.setProperty("--tilt-x", `${((px + 0.5) * 100).toFixed(1)}%`);
+    node.style.setProperty("--tilt-y", `${((py + 0.5) * 100).toFixed(1)}%`);
   }
 
   function onLeave(event: PointerEvent<HTMLSpanElement>) {
-    event.currentTarget.style.transform = "";
+    const node = event.currentTarget;
+    node.style.transform = "";
+    node.style.removeProperty("--tilt-x");
+    node.style.removeProperty("--tilt-y");
   }
 
   return (
