@@ -36,7 +36,7 @@ export default async function WritingPage() {
         <nav aria-label="合集" className="mt-8 flex flex-wrap gap-2">
           <a
             href="#writing"
-            className="inline-flex min-h-11 items-center rounded-full border border-lab-hairline px-3 text-sm tracking-normal text-lab-ink outline-none transition-colors duration-200 hover:border-lab-primary/50 focus-visible:ring-2 focus-visible:ring-lab-primary"
+            className="writing-pill is-current inline-flex min-h-11 items-center rounded-full border px-3 text-sm tracking-normal outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-lab-primary"
           >
             全部
           </a>
@@ -44,10 +44,10 @@ export default async function WritingPage() {
             <a
               key={collection.id}
               href={`#writing-${collection.id}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-lab-hairline px-3 text-sm tracking-normal text-lab-ink outline-none transition-colors duration-200 hover:border-lab-primary/50 focus-visible:ring-2 focus-visible:ring-lab-primary"
+              className="writing-pill inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm tracking-normal outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-lab-primary"
             >
               <span>{collection.title}</span>
-              <span className="font-mono text-xs tabular-nums text-lab-ink-subtle">{collection.pieces.length}</span>
+              <span className="font-mono text-xs tabular-nums opacity-80">{collection.pieces.length}</span>
             </a>
           ))}
         </nav>

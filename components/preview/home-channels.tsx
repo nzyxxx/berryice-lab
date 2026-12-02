@@ -43,25 +43,25 @@ export function HomeChannels({ facts }: { facts: HomeChannelFacts }) {
               <Link
                 href={channel.href}
                 className={`home-card flex h-full min-h-11 flex-col rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
-                  lead ? "relative min-h-40 gap-0 p-5 sm:min-h-44" : "gap-3 p-4 sm:min-h-28"
+                  lead ? "home-card-lead relative gap-0 p-5" : "gap-3 p-4 sm:min-h-28"
                 }`}
               >
                 {lead ? (
-                  <span aria-hidden className="home-card-arrow absolute top-5 right-5 text-sm text-lab-ink-tertiary">
+                  <span aria-hidden className="home-card-arrow absolute top-5 right-5 text-sm">
                     →
                   </span>
                 ) : null}
-                <span className="flex size-11 items-center justify-center rounded-lg border border-lab-hairline text-lab-ink-muted">
+                <span className="home-card-badge flex size-11 items-center justify-center rounded-lg border">
                   <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                 </span>
-                <span className={`min-w-0 ${lead ? "mt-4 pr-8" : ""}`}>
+                <span className={`min-w-0 ${lead ? "mt-3 pr-8" : ""}`}>
                   <span className="block text-[15px] font-medium tracking-normal text-lab-ink">{channel.title}</span>
                   <span className={`mt-1 block text-pretty text-xs leading-5 text-lab-ink-tertiary ${lead ? "" : "line-clamp-2"}`}>
                     {channel.description}
                   </span>
                 </span>
                 {meta ? (
-                  <span className="mt-6 self-end font-mono text-xs tabular-nums tracking-normal text-lab-ink-tertiary">{meta}</span>
+                  <span className="home-card-meta mt-4 self-end font-mono text-xs tabular-nums tracking-normal">{meta}</span>
                 ) : null}
               </Link>
             </li>

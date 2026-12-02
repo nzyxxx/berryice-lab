@@ -707,35 +707,93 @@ a.channel-card:focus-visible::after {
 }
 
 .home-card {
-  background: #ffffff;
+  background:
+    radial-gradient(140px 90px at 100% 0%, rgba(224, 242, 254, 0.45), transparent 70%),
+    #ffffff;
   border: 1px solid #e3e6ee;
   box-shadow: 0 1px 2px rgba(15, 18, 24, 0.05), inset 0 1px 0 #ffffff;
   transition: border-color 240ms ease-out, box-shadow 240ms ease-out, background-color 240ms ease-out;
 }
+.home-card-lead {
+  background:
+    radial-gradient(220px 140px at 0% 0%, rgba(186, 230, 253, 0.42), transparent 64%),
+    radial-gradient(180px 110px at 100% 0%, rgba(224, 242, 254, 0.55), transparent 68%),
+    linear-gradient(#ffffff, #f7fbfe);
+}
 .home-card:hover,
 .home-card:focus-visible {
-  border-color: color-mix(in srgb, var(--lab-primary) 55%, #e3e6ee);
-  background: #ffffff;
-  box-shadow: 0 10px 22px -16px rgba(15, 18, 24, 0.28), inset 0 1px 0 #ffffff;
+  border-color: color-mix(in srgb, var(--lab-primary) 48%, #d7eaf6);
+  background:
+    radial-gradient(220px 140px at 0% 0%, rgba(186, 230, 253, 0.55), transparent 66%),
+    #ffffff;
+  box-shadow: 0 12px 24px -18px rgba(3, 105, 161, 0.28), inset 0 1px 0 #ffffff;
 }
-.dark .home-card {
+.home-card-lead:hover,
+.home-card-lead:focus-visible {
+  background:
+    radial-gradient(240px 150px at 0% 0%, rgba(186, 230, 253, 0.62), transparent 64%),
+    radial-gradient(180px 110px at 100% 0%, rgba(224, 242, 254, 0.45), transparent 70%),
+    linear-gradient(#ffffff, #f4faff);
+}
+.home-card-badge {
+  border-color: rgba(2, 132, 199, 0.28);
+  background: linear-gradient(165deg, #f7fbff, #e5f4ff);
+  color: #0369a1;
+}
+.home-card-arrow,
+.home-card-meta {
+  color: #0369a1;
+}
+.dark .home-card,
+.dark .home-card-lead {
   background: color-mix(in srgb, var(--lab-ink) 4%, var(--lab-canvas));
   border-color: var(--lab-hairline);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .dark .home-card:hover,
-.dark .home-card:focus-visible {
+.dark .home-card:focus-visible,
+.dark .home-card-lead:hover,
+.dark .home-card-lead:focus-visible {
   border-color: color-mix(in srgb, var(--lab-primary) 42%, var(--lab-hairline));
   background: color-mix(in srgb, var(--lab-ink) 6%, var(--lab-canvas));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.dark .home-card-badge {
+  border-color: var(--lab-hairline);
+  background: transparent;
+  color: var(--lab-ink-muted);
+}
+.dark .home-card-arrow,
+.dark .home-card-meta {
+  color: var(--lab-ink-tertiary);
+}
+.writing-pill {
+  border-color: #d7e6f2;
+  background: #ffffff;
+  color: var(--lab-ink);
+}
+.writing-pill:hover,
+.writing-pill:focus-visible {
+  border-color: rgba(2, 132, 199, 0.4);
+}
+.writing-pill.is-current {
+  border-color: rgba(2, 132, 199, 0.28);
+  background: #e8f5ff;
+  color: #0369a1;
+}
+.dark .writing-pill,
+.dark .writing-pill.is-current {
+  border-color: var(--lab-hairline);
+  background: transparent;
+  color: var(--lab-ink);
 }
 .index-row {
   transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
 }
 .index-row:hover,
 .index-row:focus-within {
-  background: #ffffff;
-  box-shadow: inset 2px 0 0 var(--lab-primary), 0 0 0 1px #e6eaf1;
+  background: linear-gradient(90deg, rgba(224, 242, 254, 0.72), #ffffff 46%);
+  box-shadow: inset 2px 0 0 var(--lab-primary), 0 0 0 1px #d7ebf8;
 }
 .dark .index-row:hover,
 .dark .index-row:focus-within {
