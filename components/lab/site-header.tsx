@@ -8,17 +8,8 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function SiteHeader({
-  backHref,
-  backLabel = "返回",
-  minimal = false,
-}: {
-  backHref?: string;
-  backLabel?: string;
-  minimal?: boolean;
-}) {
+export function SiteHeader({ minimal = false }: { minimal?: boolean }) {
   const pathname = usePathname();
-  const showBack = Boolean(backHref && backHref !== "/" && backHref !== pathname);
 
   return (
     <header className="sticky top-0 z-50 border-b border-lab-hairline bg-lab-canvas/80 backdrop-blur-lg backdrop-saturate-150">
@@ -30,14 +21,6 @@ export function SiteHeader({
           <span className="text-[15px] font-medium tracking-normal text-lab-ink">{profileConfig.displayName}</span>
           <span className="hidden text-xs tracking-[0.16em] text-lab-ink-subtle sm:inline">{profileConfig.latinName}</span>
         </Link>
-        {showBack ? (
-          <Link
-            href={backHref!}
-            className="inline-flex min-h-11 items-center text-sm text-lab-ink-subtle outline-none hover:text-lab-ink focus-visible:ring-2 focus-visible:ring-lab-primary"
-          >
-            {backLabel}
-          </Link>
-        ) : null}
         <div className="ml-auto flex items-center gap-1">
         {!minimal ? (
           <nav className="hidden items-center gap-1 lg:flex" aria-label="站点">

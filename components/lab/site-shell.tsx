@@ -20,7 +20,7 @@ export function SiteShell({
       className={cn(
         // 这里不能再铺 bg-lab-canvas：气候层在 DOM 里排在前面，
         // 一层不透明底色会把雨整个盖掉。底色由 body 提供。
-        "relative flex min-h-screen flex-col overflow-x-hidden text-lab-ink",
+        "relative flex min-h-screen flex-col overflow-x-clip text-lab-ink",
         className
       )}
     >

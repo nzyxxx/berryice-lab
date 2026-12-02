@@ -220,7 +220,7 @@ export function MotionStage({
   }
 
   return (
-    <div className="mt-10 lg:grid lg:grid-cols-12 lg:gap-10">
+    <div className="mt-10 lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
       <div ref={demoRef} className="lg:col-span-7">
         {CHAPTERS.map((chapter, index) => (
           <section key={chapter.id} id={chapter.id} data-chapter={index} className="scroll-mt-24 border-t border-lab-hairline py-10">
@@ -370,7 +370,7 @@ export function MotionStage({
           </section>
         ))}
       </div>
-      <aside className="mt-8 lg:sticky lg:top-20 lg:col-span-5 lg:mt-0 lg:self-start">
+      <aside className="mt-8 lg:sticky lg:top-[5.5rem] lg:col-span-5 lg:mt-0 lg:self-start">
         <div data-demo="story-panel" className="rounded-2xl border border-lab-hairline p-5">
           <p className="text-[11px] tracking-normal text-lab-primary">正在读</p>
           <p className="mt-2 text-xl font-medium tracking-normal text-lab-ink">{CHAPTERS[active]?.title}</p>

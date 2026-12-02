@@ -10,7 +10,7 @@ export function DeltaGunChrome({ children }: { children: ReactNode }) {
   return (
     <SiteShell>
       <FluidField />
-      <SiteHeader backHref="/" backLabel="首页" />
+      <SiteHeader />
       <DeltaSubNav />
       <div className="relative z-[1]">{children}</div>
     </SiteShell>
