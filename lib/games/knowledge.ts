@@ -57,6 +57,16 @@ export function publicWikiNotes<T extends { bullets: readonly WikiBullet[] }>(no
   return notes.filter((note) => !isWikiDraft(note));
 }
 
+/** 写了「游戏」的是攻略，不进知识库列表。空值不算。 */
+export function hasGameField(note: { bullets: readonly WikiBullet[] }): boolean {
+  return bulletValue(note.bullets, "游戏") !== "";
+}
+
+/** 知识库列表和首页「知识库」计数：公开，且没有「游戏」字段。 */
+export function libraryWikiNotes<T extends { bullets: readonly WikiBullet[] }>(notes: readonly T[]): T[] {
+  return publicWikiNotes(notes).filter((note) => !hasGameField(note));
+}
+
 /** 知识库的覆盖入口碰到游戏条目就停下，避免把来源和入库时间写掉。 */
 export function wikiIngestConflict(
   existing: { bullets: readonly WikiBullet[] } | null,

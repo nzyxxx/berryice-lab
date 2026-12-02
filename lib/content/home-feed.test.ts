@@ -128,7 +128,7 @@ test("同一条写作只留更晚的那次，坏链接丢掉", () => {
 
 test("空动态、筛选和超出 8 条", () => {
   assert.deepEqual(assembleHomeFeed({ notes: [], games, articles: [] }), []);
-  assert.equal(homeFeedEmptyCopy("all"), "还没有公开更新。");
+  assert.equal(homeFeedEmptyCopy("all"), "公开之后，会记在这里。");
   assert.equal(homeFeedEmptyCopy("game"), "还没有公开的游戏知识。");
   assert.equal(homeFeedTime("不是日期"), null);
   assert.equal(homeFeedTime("2026-13-01"), null);
@@ -307,23 +307,26 @@ test("首页在请求时读笔记目录，不把仓库里的两篇写死", () =>
 test("首页不把枪、歌单或动画静帧当成动态", () => {
   const feed = readFileSync(new URL("./home-feed.ts", import.meta.url), "utf8");
   const gallery = readFileSync(new URL("../../components/preview/media-gallery.tsx", import.meta.url), "utf8");
-  const channelData = readFileSync(new URL("./home-channels.ts", import.meta.url), "utf8");
+  const channelData = readFileSync(new URL("../site-config.ts", import.meta.url), "utf8");
   const channelView = readFileSync(new URL("../../components/preview/home-channels.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(feed, /playlist|localStorage|mtime|git /);
   assert.match(gallery, /最新动态/);
-  assert.match(gallery, /idle-candd-24-still-hi2\.webp/);
+  assert.match(readFileSync(new URL("../../components/preview/home-figure-stage.tsx", import.meta.url), "utf8"), /home-neo-chinese-v1\.webp/);
   const feedView = readFileSync(new URL("../../components/preview/home-feed.tsx", import.meta.url), "utf8");
   const footer = readFileSync(new URL("../../components/lab/site-footer.tsx", import.meta.url), "utf8");
   assert.match(feedView, /minmax\(0,1fr\)/);
   assert.match(feedView, /whitespace-nowrap/);
   assert.match(feedView, /text-ellipsis/);
   assert.doesNotMatch(feedView, /justify-center/);
-  assert.doesNotMatch(footer, /moduleLinks|ghs\.png/);
+  assert.doesNotMatch(footer, /moduleLinks/);
+  assert.match(footer, /\/beian\/ghs\.png/);
+  assert.doesNotMatch(footer, /beian\.gov\.cn\/img\/ghs/);
   assert.match(footer, /icpNumber/);
   assert.match(footer, /policeNumber/);
   assert.doesNotMatch(gallery, /awm\.webp|idle-candd-24\.webp/);
   assert.match(channelView, /Gamepad2/);
   assert.match(channelData, /href: "\/games"/);
+  assert.match(channelData, /siteIndex/);
   assert.doesNotMatch(channelView, /delta-gun|awm|Crosshair/);
   for (const href of ["/wiki", "/games", "/music", "/stickers", "/about", "/writing"]) {
     assert.match(channelData, new RegExp(href.replaceAll("/", "\\/")));

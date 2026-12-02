@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function DafeiyuPage() {
   return (
     <SiteShell>
-      <SiteHeader backHref="/" backLabel="首页" />
+      <SiteHeader />
       <main id="main" className="flex min-h-0 flex-1 flex-col">
         <header className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 pb-2 pt-6 sm:px-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">

@@ -216,16 +216,14 @@ export function RainField({ density = "normal" }: { density?: Density }) {
         return;
       }
       const all = getRainTiles();
-      if (small.matches) {
-        // 手机去掉最远那层（15–20px、alpha 0.16–0.3，窄屏上几乎看不见），留中景和近景。
-        setLight(true);
-        setTiles(all.map((tile, index) => (index === 0 ? "" : tile)));
-        setSplashes((current) => (current.length > 0 ? current.slice(0, 5) : Array.from({ length: 5 }, () => makeSplash(true))));
-        return;
-      }
-      setLight(false);
-      setTiles(all);
-      setSplashes((current) => (current.length > 0 ? current : Array.from({ length: 11 }, () => makeSplash(true))));
+      const dropFar = small.matches || density === "low";
+      // 手机和首页去掉最远那层。首页再把雨溅从 11 滴收到 5 滴。
+      setLight(small.matches);
+      setTiles(dropFar ? all.map((tile, index) => (index === 0 ? "" : tile)) : all);
+      const splashCount = dropFar ? 5 : 11;
+      setSplashes((current) =>
+        current.length > 0 ? current.slice(0, splashCount) : Array.from({ length: splashCount }, () => makeSplash(true))
+      );
     };
     const onVisibility = () => setPaused(document.hidden);
 
@@ -239,7 +237,7 @@ export function RainField({ density = "normal" }: { density?: Density }) {
       small.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [density]);
 
   const dim = light ? 0.8 : density === "low" ? 0.5 : 1;
 
@@ -247,7 +245,10 @@ export function RainField({ density = "normal" }: { density?: Density }) {
     <>
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-lab-canvas" />
-      <div className="absolute inset-0" style={{ backgroundImage: "var(--lab-atmosphere)" }} />
+      <div
+        className={density === "low" ? "home-atmosphere absolute inset-0" : "absolute inset-0"}
+        style={density === "low" ? undefined : { backgroundImage: "var(--lab-atmosphere)" }}
+      />
 
       {/*
         雨只在被照亮的地方现形。遮罩对齐上方那团青色光晕，

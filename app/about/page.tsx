@@ -37,7 +37,7 @@ export default function AboutPage() {
             {tags.map((tag) => (
               <li
                 key={tag}
-                className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-lab-ink-subtle"
+                className="rounded-full border border-lab-hairline bg-lab-surface-2 px-2.5 py-1 text-[11px] text-lab-ink-muted"
               >
                 {tag}
               </li>
@@ -52,7 +52,7 @@ export default function AboutPage() {
           description={`最近更新 ${nowUpdatedAt}。`}
           className="mt-12"
         >
-          <div className={cn(glassSurfaceClass(), "divide-y divide-white/[0.06] rounded-2xl")}>
+          <div className={cn(glassSurfaceClass(), "divide-y divide-lab-hairline rounded-2xl")}>
             {now.map((entry) => {
               const body = (
                 <>
@@ -72,7 +72,7 @@ export default function AboutPage() {
                   href={entry.href}
                   className={cn(
                     rowClass,
-                    "group transition-colors hover:bg-white/[0.04]",
+                    "group transition-colors hover:bg-lab-surface-2",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lab-primary/40"
                   )}
                 >

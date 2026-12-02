@@ -75,6 +75,19 @@ export default function RootLayout({
         <Script id="berryice-theme" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              prefetch: [
+                {
+                  urls: ["/wiki", "/games", "/dafeiyu?character=xiaomei", "/about"],
+                  eagerness: "moderate",
+                },
+              ],
+            }),
+          }}
+        />
         <ThemeProvider>
           {/* 气候层放在 template 之外，跨路由不卸载，雨才是连续的 */}
           <SiteAtmosphere />

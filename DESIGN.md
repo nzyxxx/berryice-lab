@@ -3,7 +3,7 @@ version: 3.0
 name: BerryIce-Night-Rain-Gallery
 description: "Night-rain gallery canvas. Near-black ground with a static berry-and-cyan wash, rain as climate, iOS 27 Liquid Glass material. Tactical orange reserved for Delta Gun only."
 colors:
-  canvas: "#0C0A11"
+  canvas: "#101216"
   surface-1: "#0A0B0F"
   surface-2: "#12141A"
   surface-3: "#1A1D26"
@@ -91,7 +91,7 @@ iOS 26 那版玻璃是厚磨砂，27 改了三件事，本站照抄：
 |------|-------|------|
 | 页面主标题 | `text-display-hero` | 44px / 60px(md) |
 | 区块标题 | `text-display-section` | 32px / 40px(md) |
-| 卡片标题 | `text-[15px] font-medium tracking-tight` | 15px |
+| 卡片标题 | `text-[15px] font-medium tracking-normal` | 15px |
 | 正文 | `text-sm` / `text-[15px]` | 14–15px |
 | 辅助说明 | `text-xs leading-relaxed` | 12px |
 | eyebrow | `text-[11px] uppercase tracking-[0.18em]` | 11px |
@@ -99,8 +99,7 @@ iOS 26 那版玻璃是厚磨砂，27 改了三件事，本站照抄：
 
 壳层导航用 14–15px，控件高 44px，顶栏和页脚宽 `max-w-6xl`。页面主标题仍用上面的 display 字阶。
 
-枪码、哈希、ID 一律 `font-mono`。
-标题一律带负字距（`tracking-tight` 或更紧），正文不带。
+枪码、哈希、ID 一律 `font-mono`。汉字标题、导航和栏目名 `letter-spacing: 0`。拉丁词标（BerryIce）用 `0.16em`。日期和计数用 `tabular-nums`。支持 `text-box-trim` 的浏览器给主标题加 `text-box: trim-both cap alphabetic`。
 
 ---
 
@@ -277,3 +276,41 @@ yarn build
 | 参与合成的 canvas | 8 | 0 |
 
 跑分机器本身在编译时数字会飘，看数量级和趋势，不要抠个位数。
+
+---
+
+## 12. 首页编辑面（2026-12）
+
+首页是冷炭编辑页，不是玻璃模板。其它栏目仍可按第 2 节用玻璃；首页卡片不要。
+
+### 颜色
+
+| token | 浅色 | 深色 |
+|-------|------|------|
+| 画布 `--lab-canvas` | `#f5f7fa` | `#101216` |
+
+日间卡片是纯白 `#ffffff`，1px `#e3e6ee` 边和很轻的投影。夜间卡片仍是画布上抬 4% 的哑光，不要把日间的白卡写进 `.dark`。
+| 主强调 `--lab-primary` | `#0284c7` | `#38bdf8` |
+
+首页每屏青色只出现在 BerryIce、主按钮和聚焦环。`--lab-accent-glow` 不进首页 hero，也不进首页雨幕。全页唯一投影是小莓静帧的 `drop-shadow`。
+
+### 表面
+
+首页卡片 `.home-card`：浅色是白底和冰青角光，悬停只加深边和角光，不抬起、不跟指针。深色是哑光底，顶缘内高光 `rgba(255,255,255,0.06)`，图标徽章约 10% 的 `#38bdf8`。两张宽卡左上角有一层很淡的冰蓝，计数用 `#7dd3fc`。深色悬停上移 2px，指针处跟一层冰蓝径向光，边框在指针下亮起，宽卡顶边扫过一次细光。宽卡右上角箭头悬停平移 3px。触屏和减少动效不跟光、不抬起。顶栏内边距与首页 `px-5 sm:px-6` / `max-w-6xl` 对齐。
+
+### 动效
+
+| 动作 | 时长 | 做法 |
+|------|------|------|
+| 换页 | 200ms ease-out | 模板 `.animate-page-in` 从透明度 0.62 到 1。支持的浏览器另有 `@view-transition { navigation: auto }` |
+| 栏目与动态入场 | 320ms，或 `animation-timeline: view()` | 从透明度 0.42、上移 8px。禁止 motion `initial` 把 `opacity:0` 写进 SSR |
+| 主按钮按下 | 200ms | `scale(0.98)`。减少动效时不缩放 |
+| 减少动效 | — | `.home-reveal` 动画和位移都关掉 |
+
+React 19.2.4 没有 `<ViewTransition>`。不要为了这个组件单独升 React，除非锁文件和类型一起过测试。
+
+### 不要
+
+- 不要 shimmer、紫色光晕、玻璃模糊、悬停光斑、扫边、3D、GSAP、Lottie
+- 不要编造文章数或收录数。知识库用公开笔记篇数，游戏用 `PUBLIC_GAMES` 的长度。读不到就写「暂无」，不填假数字
+- 不要把汉字做成负字距或大写字距

@@ -61,6 +61,12 @@ export function parseValueScore(raw: string): number {
 
 const LOCAL_ART = new Set(["ak-12", "akm", "m4a1", "awm", "sr-25", "vector", "mp5", "bizon", "m249", "ci-19"]);
 
+/** 有本地静帧就用本地。远程图站对带 Referer 的请求回 404。 */
+export function gunArtwork(gun: { id: string; imageUrl?: string | null; thumbUrl?: string | null }): string | undefined {
+  if (LOCAL_ART.has(gun.id)) return `/arsenal/${gun.id}.webp`;
+  return gun.imageUrl || gun.thumbUrl || undefined;
+}
+
 /** 社区/主播武器名对上枪械库时才给图，对不上就留空，不拿另一把枪充数。 */
 export function artworkForWeaponName(weaponName: string): string | undefined {
   const normalized = weaponName.replace(/\s+/g, "").toLowerCase();
