@@ -1,6 +1,10 @@
+"use client";
+
+import { spotLeave, spotMove } from "@/components/lab/motion-play";
 import { homeChannels, type HomeChannelId } from "@/lib/content/home-channels";
 import { Gamepad2, Library, ListMusic, PenLine, Sticker, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import type { PointerEvent } from "react";
 
 const ICONS: Record<HomeChannelId, LucideIcon> = {
   wiki: Library,
@@ -19,6 +23,11 @@ export type HomeChannelFacts = {
   /** `PUBLIC_GAMES` 的长度。 */
   games: number;
 };
+
+function trackSpot(event: PointerEvent<HTMLAnchorElement>) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  spotMove(event);
+}
 
 function leadMeta(id: HomeChannelId, facts: HomeChannelFacts): string | null {
   if (id === "wiki") return facts.wikiNotes > 0 ? `${facts.wikiNotes} 篇公开` : "暂无公开笔记";
@@ -42,10 +51,15 @@ export function HomeChannels({ facts }: { facts: HomeChannelFacts }) {
             <li key={channel.id} className={lead ? "col-span-2" : "min-w-0"}>
               <Link
                 href={channel.href}
+                data-lit="false"
+                onPointerMove={trackSpot}
+                onPointerLeave={spotLeave}
+                onPointerCancel={spotLeave}
                 className={`home-card flex h-full min-h-11 flex-col rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
-                  lead ? "home-card-lead relative gap-0 p-5" : "gap-3 p-4 sm:min-h-28"
+                  lead ? "home-card-lead relative gap-0 p-5" : "relative gap-3 p-4 sm:min-h-28"
                 }`}
               >
+                {lead ? <span aria-hidden className="home-card-sheen" /> : null}
                 {lead ? (
                   <span aria-hidden className="home-card-arrow absolute top-5 right-5 text-sm">
                     →
