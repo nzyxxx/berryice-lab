@@ -35,18 +35,18 @@ void main() {
   vec2 suv = uv + from * ripple * 0.02;
 
   float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-  float fresnel = pow(smoothstep(0.14, 0.0, edge), 1.35);
-  vec3 rim = mix(vec3(0.62, 0.86, 0.98), vec3(1.0, 0.95, 0.86), 1.0 - u_dark);
+  float fresnel = pow(smoothstep(0.08, 0.0, edge), 1.6);
+  float hairline = smoothstep(0.018, 0.0, edge);
+  vec3 ice = vec3(0.729, 0.902, 0.992);
+  float plaque = smoothstep(0.30, 0.14, uv.x) * smoothstep(0.16, 0.05, uv.y);
 
   vec2 coneAt = uv - vec2(0.5, 0.0);
-  float cone = exp(-dot(coneAt * vec2(1.7, 2.5), coneAt * vec2(1.7, 2.5)));
-  vec3 coneCol = mix(vec3(1.0, 0.92, 0.74), vec3(0.42, 0.76, 0.98), u_dark);
+  float cone = exp(-dot(coneAt * vec2(1.7, 2.6), coneAt * vec2(1.7, 2.6)));
 
   vec2 lit = uv - u_pointer;
-  float spec = exp(-dot(lit, lit) * 16.0) * u_hover;
+  float spec = exp(-dot(lit, lit) * 22.0) * u_hover * (1.0 - plaque);
 
   float plinth = exp(-pow((uv.x - 0.5) * 3.3, 2.0) - pow((uv.y - 0.9) * 7.5, 2.0));
-  vec3 plinthCol = mix(vec3(1.0, 0.8, 0.42), vec3(0.32, 0.74, 0.98), u_dark);
 
   vec2 ruv = suv * vec2(11.0, 1.2);
   float col = floor(ruv.x);
@@ -60,11 +60,10 @@ void main() {
   float seed = hash(cell + 4.2);
   vec2 dropAt = vec2(hash(cell + 1.7), fract(seed + u_time * (0.05 + seed * 0.08)));
   float drop = smoothstep(0.07, 0.0, length(local - dropAt)) * step(0.82, seed);
-  rain = clamp(rain + drop * 0.85, 0.0, 1.0) * u_dark;
+  rain = clamp(rain + drop * 0.85, 0.0, 1.0) * u_dark * (1.0 - plaque);
 
-  float cau = sin(uv.x * 9.0 + sin(uv.y * 6.0 + u_time * 0.6) + u_time * 0.35);
-  cau += 0.45 * sin(uv.y * 7.0 - uv.x * 3.0 + u_pointer.x);
-  cau = smoothstep(0.62, 0.98, cau * 0.5 + 0.5) * (1.0 - u_dark);
+  float wave = sin(uv.x * 34.0 + sin(uv.y * 18.0 + u_time * 0.7) + u_time * 0.55);
+  float ribbon = smoothstep(0.86, 0.98, wave) * (1.0 - u_dark);
 
   float motes = 0.0;
   for (int i = 0; i < 5; i++) {
@@ -77,24 +76,25 @@ void main() {
     vec2 away = pos - u_pointer;
     float awayLen = max(length(away), 0.001);
     pos += (away / awayLen) * u_hover * 0.035;
-    motes += smoothstep(0.014, 0.0, length(uv - pos));
+    motes += smoothstep(0.0045, 0.0, length(uv - pos));
   }
-  motes *= 1.0 - u_dark;
+  motes *= (1.0 - u_dark) * (1.0 - plaque);
 
-  vec3 color = rim * fresnel * 0.62;
-  color += coneCol * cone * 0.34;
-  color += vec3(1.0) * spec * 0.5;
-  color += plinthCol * plinth * 0.62;
-  color += vec3(0.72, 0.9, 1.0) * rain * 0.7;
-  color += vec3(1.0, 0.94, 0.82) * cau * 0.55;
-  color += vec3(0.9, 0.97, 1.0) * motes;
+  vec3 darkCol = vec3(0.55, 0.82, 0.98) * fresnel;
+  darkCol += vec3(0.42, 0.76, 0.98) * cone * 0.85;
+  darkCol += vec3(0.85, 0.95, 1.0) * spec;
+  darkCol += vec3(0.45, 0.78, 0.98) * plinth;
+  darkCol += vec3(0.75, 0.91, 1.0) * rain;
+  float darkA = clamp(fresnel * 0.55 + cone * 0.22 + spec * 0.35 + plinth * 0.42 + rain * 0.5, 0.0, 0.78);
 
-  float alpha = clamp(
-    fresnel * 0.62 + cone * 0.26 + spec * 0.4 + plinth * 0.48 + rain * 0.55 + cau * 0.42 + motes * 0.75,
-    0.0,
-    0.82
-  );
-  frag = vec4(color, alpha);
+  vec3 lightCol = mix(vec3(1.0), ice, hairline);
+  lightCol += ice * ribbon;
+  lightCol += vec3(0.9, 0.97, 1.0) * motes;
+  lightCol += ice * plinth;
+  lightCol += vec3(1.0) * spec * 0.35;
+  float lightA = clamp(hairline * 0.85 + ribbon * 0.22 + motes * 0.9 + plinth * 0.22 + spec * 0.18, 0.0, 0.7);
+
+  frag = vec4(mix(lightCol, darkCol, u_dark), mix(lightA, darkA, u_dark));
 }
 `;
 
