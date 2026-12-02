@@ -1,3 +1,4 @@
+import { Magnetic } from "@/components/lab/motion-play";
 import { HomeChannels, type HomeChannelFacts } from "@/components/preview/home-channels";
 import { HomeFigureStage } from "@/components/preview/home-figure-stage";
 import { HomeFeed } from "@/components/preview/home-feed";
@@ -20,12 +21,14 @@ export function MediaGallery({ updates, facts }: { updates: readonly HomeUpdate[
           <p className="text-[11px] tracking-[0.16em] text-lab-primary">{profileConfig.latinName}</p>
           <h1 className="mt-3 whitespace-nowrap text-display-hero">{profileConfig.displayName}</h1>
           <p className="mt-3 text-pretty text-sm leading-6 text-lab-ink-muted">{profileConfig.tags.join(" · ")}</p>
-          <Link
-            href="/dafeiyu?character=xiaomei"
-            className="mt-5 inline-flex min-h-11 items-center rounded-full border border-lab-primary bg-lab-primary px-4 text-sm font-medium tracking-normal text-lab-canvas outline-none transition-[background-color,transform] duration-200 ease-out hover:bg-lab-primary-hover focus-visible:ring-2 focus-visible:ring-lab-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
-          >
-            进小莓的房间
-          </Link>
+          <Magnetic className="mt-5">
+            <Link
+              href="/dafeiyu?character=xiaomei"
+              className="inline-flex min-h-11 items-center rounded-full border border-lab-primary bg-lab-primary px-4 text-sm font-medium tracking-normal text-lab-canvas outline-none transition-[background-color,transform] duration-200 ease-out hover:bg-lab-primary-hover focus-visible:ring-2 focus-visible:ring-lab-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+            >
+              进小莓的房间
+            </Link>
+          </Magnetic>
         </div>
 
         <HomeReveal className="col-span-2 lg:col-span-8 lg:col-start-5">

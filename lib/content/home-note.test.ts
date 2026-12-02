@@ -28,6 +28,9 @@ test("the homepage does not explain the build to visitors", () => {
   assert.doesNotMatch(stage, /three|canvas|OrbitControls|拖动旋转|home-neo-chinese-v2\.glb/);
   assert.doesNotMatch(stage, /<Tilt>/);
   assert.match(source, /\/dafeiyu\?character=xiaomei/);
+  assert.match(source, /<Magnetic/);
+  assert.match(stage, /draggable=\{false\}/);
+  assert.match(stage, /pointer-events-none/);
   assert.doesNotMatch(source + stage, /awm\.webp/);
   assert.doesNotMatch(source + stage, /idle-candd-24\.webp/);
   assert.match(stage, /object-contain/);

@@ -37,9 +37,9 @@ const CHAPTERS = [
     en: "Magnetic Button",
     title: "磁吸按钮",
     time: "01:08–01:24",
-    body: "指针靠近按钮约 88px 时，按钮向指针挪一小段；离开这个范围，transform 清空，180ms ease-out 回到原位。首页「进小莓的房间」已经不跟指针走。触屏和减少动效停在原位。",
-    where: "仅本页演示",
-    href: "#magnetic",
+    body: "指针靠近按钮约 88px 时，按钮向指针挪一小段；离开这个范围，transform 清空，180ms ease-out 回到原位。首页「进小莓的房间」在桌面精细指针下会跟着挪。触屏和减少动效停在原位。",
+    where: "首页进房间",
+    href: "/",
   },
   {
     id: "story",
