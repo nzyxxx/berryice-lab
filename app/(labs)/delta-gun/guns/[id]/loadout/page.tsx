@@ -7,6 +7,7 @@ import { MotionReveal } from "@/components/lab/motion-reveal";
 import { Panel } from "@/components/lab/module-card";
 import { PageContainer } from "@/components/lab/page-container";
 import { Button } from "@/components/ui/button";
+import { gunArtwork } from "@/lib/delta-gun/weapon-utils";
 import { useGunStore } from "@/lib/store/gunStore";
 import type { Gun } from "@/lib/types/gun";
 import { cn } from "@/lib/utils";
@@ -139,7 +140,7 @@ function GunLoadoutContent() {
           <WeaponPortrait
             name={gun.name}
             type={gun.type}
-            imageUrl={gun.imageUrl}
+            imageUrl={gunArtwork(gun)}
             size="lg"
             className="!size-24"
           />

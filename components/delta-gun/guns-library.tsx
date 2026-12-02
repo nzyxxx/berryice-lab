@@ -1,7 +1,7 @@
 "use client";
 
 import { WeaponPortrait } from "@/components/delta-gun/weapon-portrait";
-import { weaponTypeLabel } from "@/lib/delta-gun/weapon-utils";
+import { gunArtwork, weaponTypeLabel } from "@/lib/delta-gun/weapon-utils";
 import type { Gun, GunType } from "@/lib/types/gun";
 import { cn } from "@/lib/utils";
 import { Search } from "lucide-react";
@@ -100,7 +100,7 @@ export function GunsLibrary({ guns }: { guns: Gun[] }) {
               <WeaponPortrait
                 name={gun.name}
                 type={gun.type}
-                imageUrl={gun.imageUrl ?? gun.thumbUrl}
+                imageUrl={gunArtwork(gun)}
                 size="lg"
                 className="!size-28 !rounded-md"
               />

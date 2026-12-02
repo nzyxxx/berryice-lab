@@ -144,6 +144,7 @@ export function WeaponPortrait({
             className="object-cover opacity-85"
             sizes="80px"
             unoptimized
+            referrerPolicy="no-referrer"
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-lab-canvas via-lab-canvas/90 to-transparent px-1 pb-1 pt-4">
             <p className={cn("text-center font-medium text-lab-ink", dim.text)}>

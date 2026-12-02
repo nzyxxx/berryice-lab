@@ -79,7 +79,7 @@ function Poster({ gun, index }: { gun: ArsenalGun; index: number }) {
         backfaceVisibility: "hidden",
       }}
     >
-      <img src={gun.imageUrl} alt="" className="h-[62%] w-full object-contain px-3 pt-3" />
+      <img src={gun.imageUrl} alt="" referrerPolicy="no-referrer" className="h-[62%] w-full object-contain px-3 pt-3" />
       <p className="truncate px-3 text-[11px] font-medium tracking-wide" style={{ color: dark ? "#f4f1ea" : "#3c3c3c" }}>
         {gun.name}
       </p>
@@ -503,7 +503,7 @@ export function ArsenalShow({ guns }: { guns: ArsenalGun[] }) {
                       {stat.label} {Math.round(stat.value)}
                     </span>
                   ) : null}
-                  <img src={gun.imageUrl} alt="" className="w-[70%] object-contain" />
+                  <img src={gun.imageUrl} alt="" referrerPolicy="no-referrer" className="w-[70%] object-contain" />
                 </span>
               </Link>
               <div className="mt-5 flex items-end justify-between gap-4 px-1">

@@ -10,7 +10,7 @@ export function SiteFooter({ className }: { className?: string }) {
 
   return (
     <footer className={cn("relative z-10 border-t border-lab-hairline", className)}>
-      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6">
+      <div className="mx-auto max-w-6xl px-5 pt-8 pb-24 sm:px-6">
         <div className="max-w-xs">
           <p className="text-[15px] font-medium tracking-normal text-lab-ink">{profileConfig.displayName}</p>
           <p className="mt-1 text-sm leading-relaxed text-lab-ink-subtle">

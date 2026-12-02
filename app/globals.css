@@ -819,11 +819,15 @@ a.channel-card:focus-visible::after {
   background: #e8f5ff;
   color: #0369a1;
 }
-.dark .writing-pill,
-.dark .writing-pill.is-current {
+.dark .writing-pill {
   border-color: var(--lab-hairline);
   background: transparent;
   color: var(--lab-ink);
+}
+.dark .writing-pill.is-current {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(14, 165, 233, 0.16);
+  color: #e0f2fe;
 }
 .index-row {
   transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
