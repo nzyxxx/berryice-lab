@@ -331,8 +331,8 @@ export function MotionStage({
               </div>
             ) : null}
             {chapter.id === "reveal" ? <p data-demo="reveal" className="sr-only">六栏默认可见，is-in 只播放一次</p> : null}
-            {chapter.id === "parallax" ? <p data-demo="parallax" className="sr-only">首页 .hero-wash 使用滚动时间线</p> : null}
-            {chapter.id === "lift" ? <p data-demo="lift" className="sr-only">六栏悬停 translateY</p> : null}
+            {chapter.id === "parallax" ? <p data-demo="parallax" className="sr-only">滚动时间线示例。首页光晕不再漂移</p> : null}
+            {chapter.id === "lift" ? <p data-demo="lift" className="sr-only">悬停示例。首页栏目只换发丝线</p> : null}
             {chapter.id === "stagger" ? <p data-demo="stagger" className="sr-only">间隔 50 毫秒</p> : null}
             {chapter.id === "story" ? <p data-demo="story" className="sr-only">右侧面板随当前章节更换</p> : null}
           </section>

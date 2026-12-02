@@ -245,7 +245,10 @@ export function RainField({ density = "normal" }: { density?: Density }) {
     <>
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-lab-canvas" />
-      <div className="absolute inset-0" style={{ backgroundImage: "var(--lab-atmosphere)" }} />
+      <div
+        className={density === "low" ? "home-atmosphere absolute inset-0" : "absolute inset-0"}
+        style={density === "low" ? undefined : { backgroundImage: "var(--lab-atmosphere)" }}
+      />
 
       {/*
         雨只在被照亮的地方现形。遮罩对齐上方那团青色光晕，

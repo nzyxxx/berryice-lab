@@ -11,6 +11,10 @@ import type { ReactNode } from "react";
  * CSS 动画不依赖 JS：样式一解析就开始跑，第一帧之后 opacity 就离开 0，
  * LCP 落回 FCP 附近。template 每次导航都会重挂，动画自然重放。
  * `prefers-reduced-motion` 由 globals.css 里的全局兜底压成 0.01ms。
+ *
+ * React 19.2.4 没有 `ViewTransition`（那是 19.3 的组件）。
+ * Next 16.4.6 能接这个组件，但当前 peer 上的 React 导不出它，
+ * 所以换页仍用这条 200ms 的 CSS 淡入，不另加动画库。
  */
 export default function Template({ children }: { children: ReactNode }) {
   // 淡入期间 opacity<1 会生成层叠上下文，不定位的话内容会被画到

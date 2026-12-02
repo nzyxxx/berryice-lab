@@ -27,8 +27,8 @@ export function SiteHeader({
           href="/"
           className="inline-flex min-h-11 items-baseline gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
         >
-          <span className="text-[15px] font-medium tracking-tight text-lab-ink">{profileConfig.displayName}</span>
-          <span className="hidden text-xs text-lab-ink-subtle sm:inline">{profileConfig.latinName}</span>
+          <span className="text-[15px] font-medium tracking-normal text-lab-ink">{profileConfig.displayName}</span>
+          <span className="hidden text-xs tracking-[0.16em] text-lab-ink-subtle sm:inline">{profileConfig.latinName}</span>
         </Link>
         {showBack ? (
           <Link
@@ -49,7 +49,7 @@ export function SiteHeader({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex min-h-11 items-center rounded-md px-2.5 text-sm outline-none transition-transform duration-200 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:ring-2 focus-visible:ring-lab-primary",
+                    "relative inline-flex min-h-11 items-center rounded-md px-2.5 text-sm tracking-normal outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-lab-primary",
                     "after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-px after:origin-left after:bg-lab-primary after:transition-transform after:duration-200 motion-reduce:after:transition-none",
                     active
                       ? "text-lab-primary after:scale-x-100"

@@ -128,7 +128,7 @@ test("同一条写作只留更晚的那次，坏链接丢掉", () => {
 
 test("空动态、筛选和超出 8 条", () => {
   assert.deepEqual(assembleHomeFeed({ notes: [], games, articles: [] }), []);
-  assert.equal(homeFeedEmptyCopy("all"), "还没有公开更新。");
+  assert.equal(homeFeedEmptyCopy("all"), "公开之后，会记在这里。");
   assert.equal(homeFeedEmptyCopy("game"), "还没有公开的游戏知识。");
   assert.equal(homeFeedTime("不是日期"), null);
   assert.equal(homeFeedTime("2026-13-01"), null);

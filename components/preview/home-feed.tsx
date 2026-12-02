@@ -1,5 +1,3 @@
-"use client";
-
 import {
   homeFeedDateLabel,
   homeFeedEmptyCopy,
@@ -31,18 +29,18 @@ function FeedLine({ item, titleClass }: { item: HomeUpdate; titleClass: string }
       href={item.href}
       title={item.title}
       data-feed-line=""
-      className={`${lineGrid} min-h-11 rounded-md py-1 outline-none hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary`}
+      className={`${lineGrid} min-h-11 rounded-md py-1 outline-none transition-colors duration-200 ease-out hover:text-lab-ink focus-visible:ring-2 focus-visible:ring-lab-primary`}
     >
-      <span data-feed-date="" className="truncate font-mono text-xs text-lab-ink-subtle" title={item.at ? item.at.slice(0, 10) : "时间未记"}>
+      <span data-feed-date="" className="truncate font-mono text-xs tabular-nums text-lab-ink-tertiary" title={item.at ? item.at.slice(0, 10) : "时间未记"}>
         <FeedTime at={item.at} />
       </span>
-      <span data-feed-source="" className="truncate text-xs text-lab-ink-subtle" title={item.sourceLabel}>
+      <span data-feed-source="" className="truncate text-xs tracking-normal text-lab-ink-tertiary" title={item.sourceLabel}>
         <span className="sr-only">来源 </span>
         {item.sourceLabel}
       </span>
       <span
         data-feed-title=""
-        className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-lab-ink ${titleClass}`}
+        className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap tracking-normal text-lab-ink-muted ${titleClass}`}
       >
         {item.title}
       </span>
@@ -56,7 +54,7 @@ export function HomeFeed({ updates, className = "" }: { updates: readonly HomeUp
 
   return (
     <section aria-labelledby="home-feed" className={`min-w-0 ${className}`}>
-      <h2 id="home-feed" className="text-[11px] tracking-[0.18em] text-lab-primary">
+      <h2 id="home-feed" className="text-sm font-medium tracking-normal text-lab-ink-muted">
         最新动态
       </h2>
 
@@ -69,7 +67,7 @@ export function HomeFeed({ updates, className = "" }: { updates: readonly HomeUp
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-[15px] text-lab-ink-muted">{homeFeedEmptyCopy("all")}</p>
+        <p className="mt-4 text-[15px] leading-6 tracking-normal text-lab-ink-muted">{homeFeedEmptyCopy("all")}</p>
       )}
 
       {selected.hidden > 0 ? (

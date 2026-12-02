@@ -3,7 +3,7 @@ version: 3.0
 name: BerryIce-Night-Rain-Gallery
 description: "Night-rain gallery canvas. Near-black ground with a static berry-and-cyan wash, rain as climate, iOS 27 Liquid Glass material. Tactical orange reserved for Delta Gun only."
 colors:
-  canvas: "#0C0A11"
+  canvas: "#101216"
   surface-1: "#0A0B0F"
   surface-2: "#12141A"
   surface-3: "#1A1D26"

@@ -69,7 +69,7 @@ export function homeFeedEmptyCopy(filter: HomeFeedFilter): string {
   if (filter === "wiki") return "知识库还没有公开笔记。";
   if (filter === "game") return "还没有公开的游戏知识。";
   if (filter === "writing") return "写作还没有公开文章。";
-  return "还没有公开更新。";
+  return "公开之后，会记在这里。";
 }
 
 export function homeFeedMoreHref(filter: HomeFeedFilter): string | null {
