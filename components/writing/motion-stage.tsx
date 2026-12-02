@@ -259,8 +259,8 @@ export function MotionStage({
             ) : null}
             {chapter.id === "tilt" ? (
               <div className="mt-4">
-                <Tilt className="motion-tilt w-56" maxDeg={14}>
-                  <div data-demo="tilt" className="motion-tilt-card relative flex h-32 items-center justify-center overflow-hidden rounded-2xl border border-lab-hairline bg-lab-surface-1 text-sm text-lab-ink">
+                <Tilt className="motion-tilt w-72" maxDeg={14}>
+                  <div data-demo="tilt" className="motion-tilt-card relative flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-lab-hairline bg-lab-surface-1 text-sm text-lab-ink">
                     <span aria-hidden className="motion-tilt-shine" />
                     在这块上移动
                   </div>
