@@ -1,112 +1,86 @@
-import { ArticleCard } from "@/components/gallery/article-card";
-import { EmptyState } from "@/components/gallery/empty-state";
-import { NoteCard } from "@/components/gallery/note-card";
-import { SectionZone } from "@/components/gallery/section-zone";
 import { PageContainer } from "@/components/lab/page-container";
 import { PageShell } from "@/components/lab/page-shell";
+import { writingCollections } from "@/lib/content/writing-collections";
+import { listWikiNotes } from "@/lib/content/wiki-store";
 import { articles, notes } from "@/lib/content/writing";
-import { socialLinks } from "@/lib/site-config";
-import { cn } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { PUBLIC_GAMES } from "@/lib/games/catalog";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import Link from "next/link";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "写作",
-  description: "BerryIce 的长文与随记。",
+  description: "按合集读公开攻略和笔记。",
 };
 
-export default function WritingPage() {
-  const empty = articles.length === 0 && notes.length === 0;
-  const github = socialLinks.find((s) => s.id === "github");
+export default async function WritingPage() {
+  await connection();
+  const collections = writingCollections({
+    notes: await listWikiNotes(),
+    games: PUBLIC_GAMES,
+    articles,
+    journal: notes,
+  });
 
   return (
     <PageShell>
       <PageContainer>
-        <SectionZone
-          index="01"
-          label="Brief"
-          title="写作"
-          description="长文和随记。"
-          headingLevel="h1"
-        />
-        <p className="mt-6 max-w-xl text-sm leading-relaxed text-lab-ink-subtle">
-          <Link
-            href="/writing/motion"
-            className="text-lab-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-lab-primary"
+        <header id="writing">
+          <h1 className="text-display-section text-balance">写作</h1>
+          <p className="mt-3 max-w-xl text-pretty text-[15px] leading-7 text-lab-ink-muted">
+            公开攻略和笔记按合集分开。点进正文仍走原来的地址。
+          </p>
+        </header>
+        <nav aria-label="合集" className="mt-8 flex flex-wrap gap-2">
+          <a
+            href="#writing"
+            className="inline-flex min-h-11 items-center rounded-full border border-lab-hairline px-3 text-sm tracking-normal text-lab-ink outline-none transition-colors duration-200 hover:border-lab-primary/50 focus-visible:ring-2 focus-visible:ring-lab-primary"
           >
-            动效笔记
-          </Link>
-          把那段动效课落到页面上的记录。
-        </p>
-
-        {empty ? (
-          <div className="mt-12">
-            <EmptyState
-              title="还没有文章"
-              description="发表之后会出现在这里。"
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-3">
+            全部
+          </a>
+          {collections.map((collection) => (
+            <a
+              key={collection.id}
+              href={`#writing-${collection.id}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-lab-hairline px-3 text-sm tracking-normal text-lab-ink outline-none transition-colors duration-200 hover:border-lab-primary/50 focus-visible:ring-2 focus-visible:ring-lab-primary"
+            >
+              <span>{collection.title}</span>
+              <span className="font-mono text-xs tabular-nums text-lab-ink-subtle">{collection.pieces.length}</span>
+            </a>
+          ))}
+        </nav>
+        {collections.map((collection) => (
+          <section key={collection.id} id={`writing-${collection.id}`} className="mt-12 scroll-mt-20 border-t border-lab-hairline pt-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl font-medium tracking-normal text-lab-ink">{collection.title}</h2>
+                <p className="mt-2 max-w-xl text-pretty text-sm leading-6 text-lab-ink-muted">{collection.blurb}</p>
+              </div>
+              <p className="font-mono text-xs tabular-nums text-lab-ink-subtle">{collection.pieces.length} 篇</p>
+            </div>
+            <ul className="mt-4 border-t border-lab-hairline">
+              {collection.pieces.map((piece) => (
+                <li key={piece.id} className="border-b border-lab-hairline">
                   <Link
-                    href="/about"
-                    className={cn(
-                      "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium",
-                      "border border-lab-primary/35 bg-lab-primary/12 text-lab-primary",
-                      "transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-lab-primary/18",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-primary/40"
-                    )}
+                    href={piece.href}
+                    className="index-row block rounded-lg px-2 py-4 outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
                   >
-                    关于我
-                    <ArrowUpRight className="size-4" />
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-lab-ink-subtle">
+                      {piece.date ? <span className="font-mono tabular-nums">{piece.date}</span> : null}
+                      <span className="tracking-normal">{piece.kindLabel}</span>
+                    </p>
+                    <span className="mt-1.5 block text-[17px] font-medium leading-snug tracking-normal text-lab-ink">{piece.title}</span>
+                    {piece.summary ? (
+                      <span className="mt-2 block text-pretty text-sm leading-6 text-lab-ink-muted">{piece.summary}</span>
+                    ) : null}
                   </Link>
-                  {github && (
-                    <Link
-                      href={github.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(
-                        "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium",
-                        "border border-white/12 bg-white/5 text-lab-ink",
-                        "transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/10",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-primary/40"
-                      )}
-                    >
-                      看 GitHub
-                      <ArrowUpRight className="size-4" />
-                    </Link>
-                  )}
-                </div>
-              }
-            />
-          </div>
-        ) : (
-          <>
-            {articles.length > 0 && (
-              <SectionZone index="02" label="Longform" title="长文" className="mt-12">
-                <div className="grid grid-cols-1 gap-3">
-                  {articles.map((article, index) => (
-                    <ArticleCard key={article.id} article={article} index={index} />
-                  ))}
-                </div>
-              </SectionZone>
-            )}
-
-            {notes.length > 0 && (
-              <SectionZone
-                index={articles.length > 0 ? "03" : "02"}
-                label="Notes"
-                title="随记"
-                className="mt-12"
-              >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {notes.map((note, index) => (
-                    <NoteCard key={note.id} note={note} index={index} />
-                  ))}
-                </div>
-              </SectionZone>
-            )}
-          </>
-        )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </PageContainer>
     </PageShell>
   );

@@ -74,7 +74,7 @@
 
 :root {
   color-scheme: light;
-  --lab-canvas: #f6f7f9;
+  --lab-canvas: #f5f7fa;
   --lab-atmosphere:
     radial-gradient(ellipse 70% 46% at 10% -12%, color-mix(in oklab, var(--lab-accent-glow) 18%, transparent), transparent 60%),
     radial-gradient(ellipse 52% 38% at 96% -6%, color-mix(in oklab, var(--lab-primary) 16%, transparent), transparent 62%);
@@ -85,8 +85,8 @@
   --lab-hairline-strong: #c2c8d6;
   --lab-ink: #0f1218;
   --lab-ink-muted: #3a4050;
-  --lab-ink-subtle: #667085;
-  --lab-ink-tertiary: #98a2b3;
+  --lab-ink-subtle: #4e596b;
+  --lab-ink-tertiary: #52606e;
   --lab-primary: #0284c7;
   --lab-primary-hover: #0369a1;
   --lab-accent-glow: #7c3aed;
@@ -707,18 +707,40 @@ a.channel-card:focus-visible::after {
 }
 
 .home-card {
-  background: color-mix(in srgb, var(--lab-ink) 4%, var(--lab-canvas));
-  border: 1px solid var(--lab-hairline);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  transition: border-color 240ms ease-out, background-color 240ms ease-out;
-}
-.dark .home-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: #ffffff;
+  border: 1px solid #e3e6ee;
+  box-shadow: 0 1px 2px rgba(15, 18, 24, 0.05), inset 0 1px 0 #ffffff;
+  transition: border-color 240ms ease-out, box-shadow 240ms ease-out, background-color 240ms ease-out;
 }
 .home-card:hover,
 .home-card:focus-visible {
+  border-color: color-mix(in srgb, var(--lab-primary) 55%, #e3e6ee);
+  background: #ffffff;
+  box-shadow: 0 10px 22px -16px rgba(15, 18, 24, 0.28), inset 0 1px 0 #ffffff;
+}
+.dark .home-card {
+  background: color-mix(in srgb, var(--lab-ink) 4%, var(--lab-canvas));
+  border-color: var(--lab-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.dark .home-card:hover,
+.dark .home-card:focus-visible {
   border-color: color-mix(in srgb, var(--lab-primary) 42%, var(--lab-hairline));
   background: color-mix(in srgb, var(--lab-ink) 6%, var(--lab-canvas));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.index-row {
+  transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+.index-row:hover,
+.index-row:focus-within {
+  background: #ffffff;
+  box-shadow: inset 2px 0 0 var(--lab-primary), 0 0 0 1px #e6eaf1;
+}
+.dark .index-row:hover,
+.dark .index-row:focus-within {
+  background: color-mix(in srgb, var(--lab-surface-3) 70%, transparent);
+  box-shadow: none;
 }
 .home-card-arrow {
   transition: translate 200ms ease-out;

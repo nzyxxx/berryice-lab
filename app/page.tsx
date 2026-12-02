@@ -5,7 +5,7 @@ import { assembleHomeFeed } from "@/lib/content/home-feed";
 import { listWikiNotes } from "@/lib/content/wiki-store";
 import { articles } from "@/lib/content/writing";
 import { PUBLIC_GAMES } from "@/lib/games/catalog";
-import { publicWikiNotes } from "@/lib/games/knowledge";
+import { libraryWikiNotes } from "@/lib/games/knowledge";
 import { siteDescription, siteTitle } from "@/lib/site-config";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -39,7 +39,7 @@ export default async function HomePage() {
       <SiteHeader />
       <MediaGallery
         updates={updates}
-        facts={{ wikiNotes: publicWikiNotes(notes).length, games: PUBLIC_GAMES.length }}
+        facts={{ wikiNotes: libraryWikiNotes(notes).length, games: PUBLIC_GAMES.length }}
       />
     </SiteShell>
   );

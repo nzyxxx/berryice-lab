@@ -93,7 +93,7 @@ export const moduleLinks: {
     id: "writing",
     href: "/writing",
     title: "写作",
-    description: "长文和随记。",
+    description: "攻略和笔记，按合集分开。",
     accent: "#38bdf8",
   },
 ];
@@ -128,7 +128,7 @@ export const siteIndex = [
     id: "writing",
     href: "/writing",
     title: "写作",
-    description: "长文和随记。",
+    description: "攻略和笔记，按合集分开。",
   },
   {
     id: "about",

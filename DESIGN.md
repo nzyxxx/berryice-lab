@@ -287,7 +287,9 @@ yarn build
 
 | token | 浅色 | 深色 |
 |-------|------|------|
-| 画布 `--lab-canvas` | `#f6f7f9` | `#101216` |
+| 画布 `--lab-canvas` | `#f5f7fa` | `#101216` |
+
+日间卡片是纯白 `#ffffff`，1px `#e3e6ee` 边和很轻的投影。夜间卡片仍是画布上抬 4% 的哑光，不要把日间的白卡写进 `.dark`。
 | 主强调 `--lab-primary` | `#0284c7` | `#38bdf8` |
 
 首页每屏青色只出现在 BerryIce、主按钮和聚焦环。`--lab-accent-glow` 不进首页 hero，也不进首页雨幕。全页唯一投影是小莓静帧的 `drop-shadow`。

@@ -14,7 +14,7 @@ export function WikiNoteRow({ note }: { note: WikiNote }) {
 
   return (
     <li className="border-b border-lab-hairline">
-      <div className="-mx-2 flex items-start rounded-lg px-2 transition-colors hover:bg-lab-surface-3/70">
+      <div className="index-row -mx-2 flex items-start rounded-lg px-2">
         <Link
           href={`/wiki/${encodeURIComponent(note.slug)}`}
           className={cn(
