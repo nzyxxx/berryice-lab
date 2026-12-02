@@ -91,7 +91,7 @@ iOS 26 那版玻璃是厚磨砂，27 改了三件事，本站照抄：
 |------|-------|------|
 | 页面主标题 | `text-display-hero` | 44px / 60px(md) |
 | 区块标题 | `text-display-section` | 32px / 40px(md) |
-| 卡片标题 | `text-[15px] font-medium tracking-tight` | 15px |
+| 卡片标题 | `text-[15px] font-medium tracking-normal` | 15px |
 | 正文 | `text-sm` / `text-[15px]` | 14–15px |
 | 辅助说明 | `text-xs leading-relaxed` | 12px |
 | eyebrow | `text-[11px] uppercase tracking-[0.18em]` | 11px |
@@ -99,8 +99,7 @@ iOS 26 那版玻璃是厚磨砂，27 改了三件事，本站照抄：
 
 壳层导航用 14–15px，控件高 44px，顶栏和页脚宽 `max-w-6xl`。页面主标题仍用上面的 display 字阶。
 
-枪码、哈希、ID 一律 `font-mono`。
-标题一律带负字距（`tracking-tight` 或更紧），正文不带。
+枪码、哈希、ID 一律 `font-mono`。汉字标题、导航和栏目名 `letter-spacing: 0`。拉丁词标（BerryIce）用 `0.16em`。日期和计数用 `tabular-nums`。支持 `text-box-trim` 的浏览器给主标题加 `text-box: trim-both cap alphabetic`。
 
 ---
 
@@ -277,3 +276,39 @@ yarn build
 | 参与合成的 canvas | 8 | 0 |
 
 跑分机器本身在编译时数字会飘，看数量级和趋势，不要抠个位数。
+
+---
+
+## 12. 首页编辑面（2026-12）
+
+首页是冷炭编辑页，不是玻璃模板。其它栏目仍可按第 2 节用玻璃；首页卡片不要。
+
+### 颜色
+
+| token | 浅色 | 深色 |
+|-------|------|------|
+| 画布 `--lab-canvas` | `#f6f7f9` | `#101216` |
+| 主强调 `--lab-primary` | `#0284c7` | `#38bdf8` |
+
+首页每屏青色只出现在 BerryIce、主按钮和聚焦环。`--lab-accent-glow` 不进首页 hero，也不进首页雨幕。全页唯一投影是小莓静帧的 `drop-shadow`。
+
+### 表面
+
+首页卡片 `.home-card`：比画布抬 4% 的哑光底，`1px` `--lab-hairline`。顶缘内高光：浅色 `rgba(255,255,255,0.85)`，深色 `rgba(255,255,255,0.06)`。悬停只加深发丝线和底色，240ms，不抬起、不模糊、不加光斑。宽卡右上角箭头悬停平移 3px。顶栏内边距与首页 `px-5 sm:px-6` / `max-w-6xl` 对齐。
+
+### 动效
+
+| 动作 | 时长 | 做法 |
+|------|------|------|
+| 换页 | 200ms ease-out | 模板 `.animate-page-in` 从透明度 0.62 到 1。支持的浏览器另有 `@view-transition { navigation: auto }` |
+| 栏目与动态入场 | 320ms，或 `animation-timeline: view()` | 从透明度 0.42、上移 8px。禁止 motion `initial` 把 `opacity:0` 写进 SSR |
+| 主按钮按下 | 200ms | `scale(0.98)`。减少动效时不缩放 |
+| 减少动效 | — | `.home-reveal` 动画和位移都关掉 |
+
+React 19.2.4 没有 `<ViewTransition>`。不要为了这个组件单独升 React，除非锁文件和类型一起过测试。
+
+### 不要
+
+- 不要 shimmer、紫色光晕、玻璃模糊、悬停光斑、扫边、3D、GSAP、Lottie
+- 不要编造文章数或收录数。知识库用公开笔记篇数，游戏用 `PUBLIC_GAMES` 的长度。读不到就写「暂无」，不填假数字
+- 不要把汉字做成负字距或大写字距

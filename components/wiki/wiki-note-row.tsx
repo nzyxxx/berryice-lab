@@ -27,7 +27,7 @@ export function WikiNoteRow({ note }: { note: WikiNote }) {
           ) : null}
           <h3
             className={cn(
-              "text-balance text-[17px] font-medium leading-snug tracking-tight text-lab-ink",
+              "text-balance text-[17px] font-medium leading-snug tracking-normal text-lab-ink",
               "transition-colors group-hover:text-lab-primary",
               date && "mt-1.5"
             )}

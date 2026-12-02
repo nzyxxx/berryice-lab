@@ -33,7 +33,10 @@ export default async function GamesPage() {
   return (
     <PageShell backHref="/" backLabel="首页">
       <PageContainer>
-        <p className="text-[11px] tracking-[0.18em] text-lab-primary">01 / 游戏</p>
+        <p className="text-[11px] text-lab-primary">
+          <span className="tracking-[0.16em] tabular-nums">01</span>
+          <span className="tracking-normal"> / 游戏</span>
+        </p>
         <h1 className="mt-3 text-display-section text-balance">游戏</h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
           按游戏整理攻略与技巧，保留来源与适用版本。
@@ -44,7 +47,7 @@ export default async function GamesPage() {
             const page = filterGameEntries(entries, game.id, {});
             return (
               <li key={game.id} className="border-b border-lab-hairline py-6">
-                <h2 className="text-xl font-medium tracking-tight text-lab-ink">
+                <h2 className="text-xl font-medium tracking-normal text-lab-ink">
                   <Link
                     href={`/games/${game.id}`}
                     className="outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
@@ -55,10 +58,10 @@ export default async function GamesPage() {
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-lab-ink-subtle">{game.blurb}</p>
                 {game.tools.length > 0 ? (
                   <div className={glassSurfaceClass("mt-4 rounded-2xl p-4")}>
-                    <p className="text-[11px] tracking-[0.18em] text-lab-primary">工具</p>
+                    <p className="text-[11px] tracking-normal text-lab-primary">工具</p>
                     <Link
                       href="/delta-gun/community"
-                      className="mt-2 inline-flex min-h-11 items-center text-[15px] font-medium tracking-tight text-lab-ink outline-none transition-colors hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary"
+                      className="mt-2 inline-flex min-h-11 items-center text-[15px] font-medium tracking-normal text-lab-ink outline-none transition-colors hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary"
                     >
                       社区改枪码
                     </Link>

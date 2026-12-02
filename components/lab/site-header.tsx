@@ -22,7 +22,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-lab-hairline bg-lab-canvas/80 backdrop-blur-lg backdrop-saturate-150">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-5 sm:px-6">
         <Link
           href="/"
           className="inline-flex min-h-11 items-baseline gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"

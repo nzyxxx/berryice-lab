@@ -1,4 +1,4 @@
-import { HomeChannels } from "@/components/preview/home-channels";
+import { HomeChannels, type HomeChannelFacts } from "@/components/preview/home-channels";
 import { HomeFigureStage } from "@/components/preview/home-figure-stage";
 import { HomeFeed } from "@/components/preview/home-feed";
 import { HomeReveal } from "@/components/preview/home-reveal";
@@ -7,7 +7,7 @@ import { profileConfig } from "@/lib/site-config";
 import Link from "next/link";
 
 /** 首页：小莓手办和人名是一幅构图，最新动态靠在旁边。 */
-export function MediaGallery({ updates }: { updates: readonly HomeUpdate[] }) {
+export function MediaGallery({ updates, facts }: { updates: readonly HomeUpdate[]; facts: HomeChannelFacts }) {
   return (
     <main id="main" className="relative mx-auto w-full min-w-0 max-w-6xl flex-1 px-5 pb-8 sm:px-6">
       <div aria-hidden className="hero-wash pointer-events-none absolute top-0 -z-10" />
@@ -22,7 +22,7 @@ export function MediaGallery({ updates }: { updates: readonly HomeUpdate[] }) {
           <p className="mt-3 text-pretty text-sm leading-6 text-lab-ink-muted">{profileConfig.tags.join(" · ")}</p>
           <Link
             href="/dafeiyu?character=xiaomei"
-            className="mt-5 inline-flex min-h-11 items-center rounded-full border border-lab-primary/35 bg-lab-primary/10 px-4 text-sm tracking-normal text-lab-primary outline-none transition-colors duration-200 ease-out hover:border-lab-primary/70 hover:bg-lab-primary/16 focus-visible:ring-2 focus-visible:ring-lab-primary"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full border border-lab-primary bg-lab-primary px-4 text-sm font-medium tracking-normal text-lab-canvas outline-none transition-[background-color,transform] duration-200 ease-out hover:bg-lab-primary-hover focus-visible:ring-2 focus-visible:ring-lab-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             进小莓的房间
           </Link>
@@ -33,7 +33,7 @@ export function MediaGallery({ updates }: { updates: readonly HomeUpdate[] }) {
         </HomeReveal>
       </div>
       <HomeReveal>
-        <HomeChannels />
+        <HomeChannels facts={facts} />
       </HomeReveal>
     </main>
   );

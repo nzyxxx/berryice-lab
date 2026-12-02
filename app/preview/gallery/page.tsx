@@ -5,6 +5,7 @@ import { assembleHomeFeed } from "@/lib/content/home-feed";
 import { listWikiNotes } from "@/lib/content/wiki-store";
 import { articles } from "@/lib/content/writing";
 import { PUBLIC_GAMES } from "@/lib/games/catalog";
+import { publicWikiNotes } from "@/lib/games/knowledge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
@@ -15,8 +16,9 @@ export const metadata: Metadata = {
 
 export default async function GalleryPreviewPage() {
   await connection();
+  const notes = await listWikiNotes();
   const updates = assembleHomeFeed({
-    notes: await listWikiNotes(),
+    notes,
     games: PUBLIC_GAMES,
     articles,
   });
@@ -24,7 +26,10 @@ export default async function GalleryPreviewPage() {
   return (
     <SiteShell>
       <SiteHeader />
-      <MediaGallery updates={updates} />
+      <MediaGallery
+        updates={updates}
+        facts={{ wikiNotes: publicWikiNotes(notes).length, games: PUBLIC_GAMES.length }}
+      />
     </SiteShell>
   );
 }

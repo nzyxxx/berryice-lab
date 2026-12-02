@@ -70,15 +70,18 @@ export default async function GameSpacePage({ params, searchParams }: PageProps)
   return (
     <PageShell backHref="/games" backLabel="游戏">
       <PageContainer>
-        <p className="text-[11px] tracking-[0.18em] text-lab-primary">02 / {game.title}</p>
+        <p className="text-[11px] text-lab-primary">
+          <span className="tracking-[0.16em] tabular-nums">02</span>
+          <span className="tracking-normal"> / {game.title}</span>
+        </p>
         <h1 className="mt-3 text-display-section text-balance">{game.title}</h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">{game.blurb}</p>
         {game.tools.length > 0 ? (
           <nav aria-label="工具" className={glassSurfaceClass("mt-6 rounded-2xl p-4")}>
-            <p className="text-[11px] tracking-[0.18em] text-lab-primary">工具</p>
+            <p className="text-[11px] tracking-normal text-lab-primary">工具</p>
             <Link
               href="/delta-gun/community"
-              className="mt-2 inline-flex min-h-11 items-center text-[15px] font-medium tracking-tight text-lab-ink outline-none hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary"
+              className="mt-2 inline-flex min-h-11 items-center text-[15px] font-medium tracking-normal text-lab-ink outline-none hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary"
             >
               社区改枪码
             </Link>
