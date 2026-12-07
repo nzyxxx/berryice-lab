@@ -1,0 +1,7 @@
+{
+  "log": { "level": "info" },
+  "outbounds": [
+    { "type": "direct", "tag": "fixture-direct" },
+    { "type": "selector", "tag": "fixture-proxy", "outbounds": ["fixture-direct"] }
+  ]
+}

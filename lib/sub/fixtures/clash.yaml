@@ -1,0 +1,91 @@
+mixed-port: 7890
+allow-lan: true
+external-controller: 0.0.0.0:9090
+secret: fixture-controller-secret
+mode: rule
+dns:
+  enable: false
+  enhanced-mode: redir-host
+proxies:
+  - name: "香港 01 | 高级专线 低延迟"
+    type: ss
+    server: hk1.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "HK-02 流媒体解锁"
+    type: ss
+    server: hk2.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "香港 01 | 另一条描述"
+    type: ss
+    server: hk3.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "日本东京 01"
+    type: vmess
+    server: jp1.example
+    port: 443
+    uuid: "11111111-1111-1111-1111-111111111111"
+    alterId: 0
+    cipher: auto
+    udp: true
+  - name: "JP-Osaka-02 | 游戏加速"
+    type: ss
+    server: jp2.example
+    port: 8443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "新加坡-01"
+    type: trojan
+    server: sg1.example
+    port: 443
+    password: fixture-password
+    sni: sg1.example
+  - name: "SG 02"
+    type: ss
+    server: sg2.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "US West 01"
+    type: ss
+    server: us1.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "台湾 01 | 家宽描述"
+    type: ss
+    server: tw1.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "自定义 01"
+    type: ss
+    server: xx.example
+    port: 443
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "剩余流量：100.5 GB"
+    type: ss
+    server: info.example
+    port: 1
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "距离下次重置：3 天"
+    type: ss
+    server: info.example
+    port: 1
+    cipher: aes-256-gcm
+    password: fixture-password
+  - name: "套餐到期：2026-12-01"
+    type: ss
+    server: info.example
+    port: 1
+    cipher: aes-256-gcm
+    password: fixture-password
+rules:
+  - MATCH,DIRECT
