@@ -56,7 +56,7 @@ export default async function GamesPage() {
                   </Link>
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-lab-ink-subtle">{game.blurb}</p>
-                {game.tools.length > 0 ? (
+                {game.id === "delta" && game.tools.length > 0 ? (
                   <div className={glassSurfaceClass("mt-4 rounded-2xl p-4")}>
                     <p className="text-[11px] tracking-normal text-lab-primary">工具</p>
                     <Link
@@ -84,6 +84,22 @@ export default async function GamesPage() {
                         ))}
                     </ul>
                   </div>
+                ) : game.tools.length > 0 ? (
+                  <nav aria-label="工具" className={glassSurfaceClass("mt-4 rounded-2xl p-4")}>
+                    <p className="text-[11px] tracking-normal text-lab-primary">工具</p>
+                    <ul className="mt-2 flex flex-wrap gap-x-4">
+                      {game.tools.map((tool) => (
+                        <li key={tool.href}>
+                          <Link
+                            href={tool.href}
+                            className="inline-flex min-h-11 items-center text-sm text-lab-ink outline-none hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary"
+                          >
+                            {tool.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
                 ) : null}
                 <p className="mt-3 text-sm text-lab-ink-muted">
                   {page.total === 0

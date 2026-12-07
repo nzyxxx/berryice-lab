@@ -19,7 +19,13 @@ export const PUBLIC_GAMES = [
     id: "palworld",
     title: "幻兽帕鲁",
     blurb: "外出配队、据点用工和词条。",
-    tools: [],
+    tools: [
+      { href: "/games/palworld/tools", label: "工具总览" },
+      { href: "/games/palworld/tools?tab=breed", label: "配种计算" },
+      { href: "/games/palworld/tools?tab=passive", label: "词条规划" },
+      { href: "/games/palworld/tools?tab=build", label: "个体构筑" },
+      { href: "/games/palworld/tools?tab=work", label: "工作适性" },
+    ],
   },
 ] as const;
 

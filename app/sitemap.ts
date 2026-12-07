@@ -25,6 +25,8 @@ const STATIC_ROUTES: {
   { path: "/stickers", changeFrequency: "monthly", priority: 0.4 },
   { path: "/games", changeFrequency: "weekly", priority: 0.6 },
   { path: "/games/delta", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/games/palworld", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/games/palworld/tools", changeFrequency: "monthly", priority: 0.5 },
   { path: "/delta-gun", changeFrequency: "daily", priority: 0.9 },
   { path: "/delta-gun/guns", changeFrequency: "weekly", priority: 0.8 },
   { path: "/delta-gun/community", changeFrequency: "daily", priority: 0.8 },

@@ -76,7 +76,7 @@ export default async function GameSpacePage({ params, searchParams }: PageProps)
         </p>
         <h1 className="mt-3 text-display-section text-balance">{game.title}</h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">{game.blurb}</p>
-        {game.tools.length > 0 ? (
+        {game.id === "delta" && game.tools.length > 0 ? (
           <nav aria-label="工具" className={glassSurfaceClass("mt-6 rounded-2xl p-4")}>
             <p className="text-[11px] tracking-normal text-lab-primary">工具</p>
             <Link
@@ -98,6 +98,22 @@ export default async function GameSpacePage({ params, searchParams }: PageProps)
                     </Link>
                   </li>
                 ))}
+            </ul>
+          </nav>
+        ) : game.tools.length > 0 ? (
+          <nav aria-label="工具" className={glassSurfaceClass("mt-6 rounded-2xl p-4")}>
+            <p className="text-[11px] tracking-normal text-lab-primary">工具</p>
+            <ul className="mt-2 flex flex-wrap gap-x-4">
+              {game.tools.map((tool) => (
+                <li key={tool.href}>
+                  <Link
+                    href={tool.href}
+                    className="inline-flex min-h-11 items-center text-sm text-lab-ink outline-none hover:text-lab-primary focus-visible:ring-2 focus-visible:ring-lab-primary"
+                  >
+                    {tool.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         ) : null}
