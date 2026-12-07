@@ -280,6 +280,16 @@ describe("private subscription converter", { concurrency: false }, () => {
       assert.equal(htmlBody, "bad gateway");
       assertClean(htmlBody);
 
+      const mislabeled = await handleSubscription(subRequest("clash"), "clash", {
+        fetch: scripted(() => okBody(CLASH, { "content-type": "text/html; charset=UTF-8" })).fetchImpl,
+        runtime: createSubRuntime(),
+      });
+      assert.equal(mislabeled.status, 200);
+      assert.equal(mislabeled.headers.get("content-type"), "text/yaml; charset=utf-8");
+      const mislabeledBody = await mislabeled.text();
+      assert.match(mislabeledBody, /proxies:/);
+      assertClean(mislabeledBody);
+
       const errorJson = await handleSubscription(subRequest("sing-box"), "sing-box", {
         fetch: scripted(() => okBody(`{"error":"CANARY-UPSTREAM-TOKEN-9f3a"}`)).fetchImpl,
         runtime: createSubRuntime(),

@@ -92,10 +92,11 @@ export async function fetchUpstream(
       await response.body?.cancel().catch(() => undefined);
       throw new SubFailure("status");
     }
-    const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
-    if (!response.ok || contentType.includes("text/html")) {
+    // Some panels (V2Board-style) mislabel Clash/URI payloads as text/html.
+    // Reject real HTML from the body in renderers; do not trust Content-Type alone.
+    if (!response.ok) {
       await response.body?.cancel().catch(() => undefined);
-      throw new SubFailure(response.ok ? "invalid" : "status");
+      throw new SubFailure("status");
     }
     const declared = Number(response.headers.get("content-length"));
     if (Number.isFinite(declared) && declared > maxBytes) {
