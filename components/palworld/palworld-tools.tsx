@@ -11,7 +11,7 @@ import { BuildView } from "./build-view";
 import { CompareView } from "./compare-view";
 import { DexView } from "./dex-view";
 import { PassiveView } from "./passive-view";
-import { elementLine, workBrief } from "./present";
+import { Chip, FilterDeck, elementLine, workBrief } from "./present";
 
 const TABS = [
   { id: "dex", label: "图鉴" },
@@ -88,60 +88,55 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
 
   return (
     <>
-      <p className="text-[11px] text-lab-primary">
-        <span className="tracking-normal">工具 / 幻兽帕鲁</span>
-      </p>
-      <h1 className="mt-3 text-display-section text-balance">先查到那一只</h1>
+      <p className="text-[11px] tracking-[0.18em] text-lab-primary">工具 / 幻兽帕鲁</p>
+      <h1 className="mt-3 text-display-section text-balance tracking-tight">先查到那一只</h1>
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
         图鉴用来核对种族、工作和配种阶级。确认要留，再去对比、配种、构筑或据点。
       </p>
-      <p className="mt-2 text-sm text-lab-ink-subtle">
-        {DATA_VERSION.game} · {DATA_VERSION.extractedAt} · {palTable.pals.length} 只 · {palTable.passives.length} 条词条
-      </p>
-      <label className="mt-6 block max-w-xl text-[11px] tracking-[0.18em] text-lab-primary">
-        检索
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="棉悠悠、Anubis、12"
-          className={`${fieldClass} mt-2`}
-        />
-      </label>
-      {hits.length > 0 ? (
-        <ul className="mt-2 max-w-xl border-t border-lab-hairline">
-          {hits.map((pal) => (
-            <li key={pal.id} className="border-b border-lab-hairline">
-              <button
-                type="button"
-                onClick={() => openPal(pal.id, "dex")}
-                className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
-              >
-                <span className="text-lab-ink">{palLabel(pal)}</span>
-                <span className="text-xs text-lab-ink-subtle">
-                  {elementLine(pal)} · {workBrief(pal)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : query.trim() ? (
-        <p className="mt-3 text-sm text-lab-ink-subtle">图鉴里没有这个名字或编号。试试中文、英文，或只打数字。</p>
-      ) : null}
-
-      <div role="tablist" aria-label="帕鲁工具" className="mt-8 flex flex-wrap gap-2">
+      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-lab-hairline bg-lab-hairline sm:grid-cols-4">
+        <Kpi label="图鉴" value={`${palTable.pals.length} 只`} />
+        <Kpi label="词条" value={`${palTable.passives.length} 条`} />
+        <Kpi label="数据" value={DATA_VERSION.game} />
+        <Kpi label="当前" value={focusId ? (palTable.byId.get(focusId)?.name ?? "未选") : "未选"} />
+      </div>
+      <div className="mt-4">
+        <FilterDeck>
+          <label className="block text-[11px] tracking-[0.18em] text-lab-ink-subtle">
+            检索
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="棉悠悠、Anubis、12"
+              className={`${fieldClass} mt-2`}
+            />
+          </label>
+          {hits.length > 0 ? (
+            <ul className="mt-3 border-t border-white/20 dark:border-white/10">
+              {hits.map((pal) => (
+                <li key={pal.id}>
+                  <button
+                    type="button"
+                    onClick={() => openPal(pal.id, "dex")}
+                    className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
+                  >
+                    <span className="text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
+                    <span className="truncate text-xs text-lab-ink-subtle">
+                      {elementLine(pal)} · {workBrief(pal)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : query.trim() ? (
+            <p className="mt-3 text-sm text-lab-ink-subtle">图鉴里没有这个名字或编号。试试中文、英文，或只打数字。</p>
+          ) : null}
+        </FilterDeck>
+      </div>
+      <div aria-label="帕鲁工具" className="mt-4 flex flex-wrap gap-2">
         {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => remember(item.id)}
-            className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
-              tab === item.id ? "text-lab-primary" : "text-lab-ink-subtle hover:text-lab-ink"
-            }`}
-          >
+          <Chip key={item.id} pressed={tab === item.id} onClick={() => remember(item.id)}>
             {item.label}
-          </button>
+          </Chip>
         ))}
       </div>
 
@@ -220,5 +215,14 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         </div>
       </details>
     </>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="bg-lab-surface-1 px-4 py-3">
+      <dt className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</dt>
+      <dd className="mt-1 text-[15px] font-medium tabular-nums tracking-normal text-lab-ink">{value}</dd>
+    </div>
   );
 }

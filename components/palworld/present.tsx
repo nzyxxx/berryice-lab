@@ -1,7 +1,77 @@
 import { fieldClass } from "@/components/lab/control";
+import { glassSurfaceClass } from "@/components/uiverse/glass-surface";
 import { elementLabel } from "@/lib/palworld/table";
 import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
+import type { ReactNode } from "react";
+
+export function Chip({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
+        pressed ? "bg-lab-ink text-lab-canvas" : "border border-lab-hairline text-lab-ink-muted hover:text-lab-ink"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function FilterDeck({ children }: { children: ReactNode }) {
+  return <div className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>{children}</div>;
+}
+
+export function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</p>
+      <div className="mt-2 flex max-w-full gap-2 overflow-x-auto pb-1">{children}</div>
+    </div>
+  );
+}
+
+export function ResultMeter({
+  shown,
+  total,
+  unit,
+  onClear,
+}: {
+  shown: number;
+  total: number;
+  unit: string;
+  onClear?: () => void;
+}) {
+  return (
+    <div className="mt-4 flex min-h-11 items-center justify-between gap-3 border-t border-white/20 pt-3 dark:border-white/10">
+      <p className="text-sm tabular-nums text-lab-ink">
+        {shown.toLocaleString("zh-CN")}
+        <span className="text-lab-ink-subtle"> / {total.toLocaleString("zh-CN")} {unit}</span>
+      </p>
+      {onClear ? (
+        <button type="button" onClick={onClear} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted hover:text-lab-ink">
+          清除条件
+        </button>
+      ) : (
+        <span className="text-xs text-lab-ink-subtle">未筛选</span>
+      )}
+    </div>
+  );
+}
+
+export function DetailPanel({ children }: { children: ReactNode }) {
+  return <article className={glassSurfaceClass("rounded-3xl p-5 sm:p-6")}>{children}</article>;
+}
 
 export function elementLine(pal: PalRecord): string {
   if (pal.elements.length === 0) return "属性未收录";
@@ -48,8 +118,8 @@ export function NumberField({
 
 export function EmptyHint({ title, body }: { title: string; body: string }) {
   return (
-    <div className="border-t border-lab-hairline pt-6">
-      <p className="text-sm font-medium text-lab-ink">{title}</p>
+    <div className="rounded-2xl border border-dashed border-lab-hairline px-4 py-6">
+      <p className="text-[15px] font-medium tracking-normal text-lab-ink">{title}</p>
       <p className="mt-2 text-sm leading-relaxed text-lab-ink-subtle">{body}</p>
     </div>
   );

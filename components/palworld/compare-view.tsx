@@ -44,7 +44,7 @@ export function CompareView({ ids, onRemove }: { ids: string[]; onRemove: (id: s
               <tr key={row.label} className="border-b border-lab-hairline">
                 <th className="sticky left-0 bg-lab-canvas py-3 pr-3 font-normal text-lab-ink-subtle">{row.label}</th>
                 {row.cells.map((cell, index) => (
-                  <td key={pals[index]?.id ?? index} className={`py-3 pr-3 ${cell.best ? "text-lab-primary" : "text-lab-ink"}`}>
+                  <td key={pals[index]?.id ?? index} className={`py-3 pr-3 ${cell.best ? "text-lab-primary" : row.label === "掉落" ? "text-lab-ink-subtle" : "text-lab-ink"}`}>
                     {cell.text}
                   </td>
                 ))}

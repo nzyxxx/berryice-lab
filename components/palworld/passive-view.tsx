@@ -9,7 +9,7 @@ import type { PassiveRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
 import { PalField } from "./fields";
-import { EmptyHint } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter } from "./present";
 
 const RANKS = [-3, -2, -1, 1, 2, 3, 4, 5];
 const STATS: [string, string][] = [
@@ -95,77 +95,91 @@ export function PassiveView({
     );
   }
 
+  const filtered = Boolean(q || stat !== "all" || rank !== "all" || tone !== "all");
   return (
     <div>
-      <p className="max-w-xl text-sm leading-relaxed text-lab-ink-subtle">
-        先翻词条，再点开看数字。这张表没有互斥关系，一只最多带 4 条。没有百分比的条目会标明，不算进属性。
-      </p>
-      <label className="mt-4 block text-[11px] tracking-[0.18em] text-lab-primary">
-        搜词条
-        <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="传说、工作速度、Lucky" className={`${fieldClass} mt-2`} />
-      </label>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <select aria-label="效果" value={stat} onChange={(event) => setStat(event.target.value)} className={selectClass}>
-          {STATS.map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="阶级"
-          value={rank === "all" ? "all" : String(rank)}
-          onChange={(event) => setRank(event.target.value === "all" ? "all" : Number(event.target.value))}
-          className={selectClass}
-        >
-          <option value="all">全部阶级</option>
-          {RANKS.map((item) => (
-            <option key={item} value={item}>
-              阶级 {item}
-            </option>
-          ))}
-        </select>
-        {TONES.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={tone === id}
-            onClick={() => setTone(id)}
-            className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${tone === id ? "text-lab-primary" : "text-lab-ink-subtle"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-lab-ink-subtle">
-        {list.length} / {palTable.passives.length} 条
-      </p>
+      <FilterDeck>
+        <p className="text-sm leading-relaxed text-lab-ink-muted">先翻完整张表，再点开一条。没有互斥数据。一只最多 4 条。没有百分比的会标明。</p>
+        <label className="mt-4 block text-[11px] tracking-[0.18em] text-lab-ink-subtle">
+          搜词条
+          <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="传说、工作速度、Lucky" className={`${fieldClass} mt-2`} />
+        </label>
+        <div className="mt-4 grid gap-4">
+          <FilterGroup label="效果">
+            {STATS.map(([id, label]) => (
+              <Chip key={id} pressed={stat === id} onClick={() => setStat(id)}>
+                {label}
+              </Chip>
+            ))}
+          </FilterGroup>
+          <FilterGroup label="阶级">
+            <Chip pressed={rank === "all"} onClick={() => setRank("all")}>
+              全部
+            </Chip>
+            {RANKS.map((item) => (
+              <Chip key={item} pressed={rank === item} onClick={() => setRank(item)}>
+                {item}
+              </Chip>
+            ))}
+          </FilterGroup>
+          <FilterGroup label="正负">
+            {TONES.map(([id, label]) => (
+              <Chip key={id} pressed={tone === id} onClick={() => setTone(id)}>
+                {label}
+              </Chip>
+            ))}
+          </FilterGroup>
+        </div>
+        <ResultMeter
+          shown={list.length}
+          total={palTable.passives.length}
+          unit="条"
+          onClear={
+            filtered
+              ? () => {
+                  setQ("");
+                  setStat("all");
+                  setRank("all");
+                  setTone("all");
+                }
+              : undefined
+          }
+        />
+      </FilterDeck>
       {list.length === 0 ? (
-        <EmptyHint title="没有这样的词条。" body="换个效果，或点「没有数字」看那些说明还在、百分比没解析出来的条目。" />
+        <div className="mt-4">
+          <EmptyHint title="没有这样的词条。" body="换个效果，或点「没有数字」，看说明还在、百分比没解析出来的条目。" />
+        </div>
       ) : (
-        <ul className="mt-2 border-t border-lab-hairline">
-          {list.map((passive) => (
-            <li key={passive.id} className="border-b border-lab-hairline">
-              <button
-                type="button"
-                onClick={() => {
-                  onTrait(passive.id);
-                  onMode("detail");
-                }}
-                className="flex min-h-11 w-full items-start justify-between gap-3 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
-              >
-                <span>
-                  <span className="block text-sm text-lab-ink">
-                    {passive.name}
-                    {passive.unnamed ? "（没有中文名）" : ""}
+        <div className="mt-4 max-h-[70vh] overflow-y-auto rounded-2xl border border-lab-hairline">
+          <div className="sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle">
+            <span>词条</span>
+            <span className="text-right">阶级</span>
+          </div>
+          <ul>
+            {list.map((passive) => (
+              <li key={passive.id} className="border-b border-lab-hairline last:border-b-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTrait(passive.id);
+                    onMode("detail");
+                  }}
+                  className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-medium tracking-normal text-lab-ink">
+                      {passive.name}
+                      {passive.unnamed ? "（没有中文名）" : ""}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs text-lab-ink-subtle">{passiveSummary(passive)}</span>
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-lab-ink-subtle">{passiveSummary(passive)}</span>
-                </span>
-                <span className="shrink-0 tabular-nums text-xs text-lab-ink-subtle">阶级 {passive.rank}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className="text-right text-sm tabular-nums text-lab-ink">{passive.rank}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
@@ -183,7 +197,7 @@ function PassiveDetail({
   onBreed: () => void;
 }) {
   return (
-    <article>
+    <DetailPanel>
       <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted">
         ← 返回词条列表
       </button>
@@ -217,7 +231,7 @@ function PassiveDetail({
           拿去配种
         </button>
       </div>
-    </article>
+    </DetailPanel>
   );
 }
 
@@ -311,5 +325,3 @@ function trimNumber(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-const selectClass =
-  "min-h-11 rounded-full border border-lab-hairline bg-transparent px-3 text-sm text-lab-ink outline-none focus-visible:ring-2 focus-visible:ring-lab-primary";
