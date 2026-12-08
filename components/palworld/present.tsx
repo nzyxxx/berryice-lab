@@ -36,7 +36,7 @@ export function FilterGroup({ label, children }: { label: string; children: Reac
   return (
     <div className="min-w-0">
       <p className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</p>
-      <div className="mt-2 flex max-w-full gap-2 overflow-x-auto pb-1">{children}</div>
+      <div className="mt-2 flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
