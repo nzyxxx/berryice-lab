@@ -45,10 +45,12 @@ test("公开游戏是三角洲和幻兽帕鲁，帕鲁工具留在游戏分区",
     palworldTools.map((tool) => tool.href),
     [
       "/games/palworld/tools",
+      "/games/palworld/tools?tab=dex",
+      "/games/palworld/tools?tab=compare",
       "/games/palworld/tools?tab=breed",
       "/games/palworld/tools?tab=passive",
       "/games/palworld/tools?tab=build",
-      "/games/palworld/tools?tab=work",
+      "/games/palworld/tools?tab=base",
     ]
   );
   assert.equal(

@@ -1,3 +1,10 @@
+export type PalSkill = {
+  level: number;
+  name: string;
+  element: string;
+  power: number;
+};
+
 export type PalRecord = {
   id: string;
   name: string;
@@ -15,6 +22,16 @@ export type PalRecord = {
   work: Record<string, number>;
   innate: string[];
   pool: boolean;
+  nocturnal: boolean;
+  size: string;
+  rarity: number;
+  food: number;
+  stomach: number;
+  saddle: boolean;
+  travel: string;
+  partnerTitle: string;
+  partnerText: string;
+  skills: PalSkill[];
 };
 
 export type PassiveEffect = {

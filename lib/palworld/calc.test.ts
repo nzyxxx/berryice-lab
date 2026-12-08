@@ -24,6 +24,16 @@ function fixture(partial: Partial<PalRecord> & Pick<PalRecord, "id" | "rank" | "
     defense: 70,
     work: {},
     innate: [],
+    nocturnal: false,
+    size: "M",
+    rarity: 1,
+    food: 1,
+    stomach: 100,
+    saddle: false,
+    travel: "none",
+    partnerTitle: "",
+    partnerText: "",
+    skills: [],
     ...partial,
   };
 }
