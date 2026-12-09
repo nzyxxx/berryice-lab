@@ -2,7 +2,7 @@
 
 import { fieldClass } from "@/components/lab/control";
 import { elementLabel, palLabel } from "@/lib/palworld/table";
-import { PalPortrait } from "./present";
+import { PalPortrait, rowPressClass } from "./present";
 import type { PalRecord, PassiveRecord } from "@/lib/palworld/types";
 import { useId, useMemo, useState } from "react";
 
@@ -133,7 +133,7 @@ export function PalField({
                   type="button"
                   onMouseEnter={() => setActive(index)}
                   onClick={() => choose(pal.id)}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${rowPressClass} ${
                     index === active ? "bg-lab-primary/20 shadow-[inset_3px_0_0_var(--lab-primary)]" : ""
                   }`}
                 >
@@ -262,7 +262,7 @@ export function PassiveField({
                   type="button"
                   onMouseEnter={() => setActive(index)}
                   onClick={() => add(passive.id)}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${rowPressClass} ${
                     index === active ? "bg-lab-primary/20 shadow-[inset_3px_0_0_var(--lab-primary)]" : ""
                   }`}
                 >

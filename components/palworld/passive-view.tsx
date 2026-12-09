@@ -1,6 +1,6 @@
 "use client";
 
-import { controlClass, fieldClass } from "@/components/lab/control";
+import { fieldClass } from "@/components/lab/control";
 import { eggsPerSuccess, inheritanceOdds, percentLabel, uniquePassives } from "@/lib/palworld/inherit";
 import { browsePassives, type PassiveTone } from "@/lib/palworld/search";
 import { palTable } from "@/lib/palworld/table";
@@ -9,7 +9,7 @@ import type { PassiveRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
 import { PalField } from "./fields";
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, belowToolTabsTopClass, listCardClass, rowPressClass } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ListFrame, ResultMeter, actionClass, rowPressClass } from "./present";
 
 const RANKS = [-3, -2, -1, 1, 2, 3, 4, 5];
 const STATS: [string, string][] = [
@@ -151,12 +151,15 @@ export function PassiveView({
           <EmptyHint title="没有这样的词条。" body="换个效果，或点「没有数字」，看说明还在、百分比没解析出来的条目。" />
         </div>
       ) : (
-        <div className={listCardClass}>
-          <div className={`sticky z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${belowToolTabsTopClass}`}>
-            <span>词条</span>
-            <span className="text-right">阶级</span>
-          </div>
-          <ul>
+        <ListFrame
+          columns="grid-cols-[minmax(0,1fr)_4.5rem]"
+          header={
+            <>
+              <span>词条</span>
+              <span className="text-right">阶级</span>
+            </>
+          }
+        >
             {list.map((passive) => (
               <li key={passive.id} className="border-b border-lab-hairline last:border-b-0">
                 <button
@@ -178,8 +181,7 @@ export function PassiveView({
                 </button>
               </li>
             ))}
-          </ul>
-        </div>
+        </ListFrame>
       )}
     </div>
   );
@@ -224,10 +226,10 @@ function PassiveDetail({
       {passive.note && passive.effects.length > 0 ? <p className="mt-3 text-sm text-lab-ink-muted">{passive.note}</p> : null}
       <p className="mt-3 text-sm text-lab-ink-subtle">这张表没有词条互斥。相同的一条在父母两边都有，也不会更容易抽中。</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className={controlClass.primary} onClick={onPlan}>
+        <button type="button" className={actionClass.primary} onClick={onPlan}>
           用这条规划
         </button>
-        <button type="button" className={controlClass.secondary} onClick={onBreed}>
+        <button type="button" className={actionClass.secondary} onClick={onBreed}>
           拿去配种
         </button>
       </div>
@@ -309,10 +311,10 @@ function PassivePlan({
         </div>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className={controlClass.primary} onClick={onBreed} disabled={pool.length === 0}>
+        <button type="button" className={actionClass.primary} onClick={onBreed} disabled={pool.length === 0}>
           去配种看路线
         </button>
-        <button type="button" className={controlClass.quiet} onClick={onList}>
+        <button type="button" className={actionClass.secondary} onClick={onList}>
           回列表再加一条
         </button>
       </div>

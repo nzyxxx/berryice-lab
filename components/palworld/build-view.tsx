@@ -1,12 +1,11 @@
 "use client";
 
-import { controlClass } from "@/components/lab/control";
 import { LEVEL_CAP, liveStats } from "@/lib/palworld/stats";
 import { palLabel, palTable } from "@/lib/palworld/table";
 import { WORK_JOBS } from "@/lib/palworld/work";
 
 import { PalField, PassiveField } from "./fields";
-import { EmptyHint, NumberField, PalPortrait, WorkMarks, elementLine } from "./present";
+import { EmptyHint, NumberField, PalPortrait, WorkMarks, actionClass, elementLine } from "./present";
 
 export function BuildView({
   palId,
@@ -90,10 +89,10 @@ export function BuildView({
           </dl>
           <p className="text-lab-ink-subtle">攻击词条加在攻击上。近战用另一条基础值，这些词条不加。</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={controlClass.secondary} onClick={() => onDex(pal.id)}>
+            <button type="button" className={actionClass.secondary} onClick={() => onDex(pal.id)}>
               回图鉴
             </button>
-            <button type="button" className={controlClass.quiet} onClick={() => onWork(pal.id)}>
+            <button type="button" className={actionClass.secondary} onClick={() => onWork(pal.id)}>
               看据点速度
             </button>
           </div>

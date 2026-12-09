@@ -1,6 +1,6 @@
 "use client";
 
-import { controlClass, fieldClass } from "@/components/lab/control";
+import { fieldClass } from "@/components/lab/control";
 import { browsePals } from "@/lib/palworld/search";
 import { combatStat } from "@/lib/palworld/stats";
 import { dropIconSrc, innateLine, palDrops, partnerCopy, skillLabel, type DropLine } from "@/lib/palworld/content";
@@ -11,7 +11,7 @@ import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, PalPortrait, ResultMeter, WorkMarks, belowToolTabsTopClass, belowToolTabsTopLgClass, elementLine, listCardClass, rowPressClass } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ListFrame, PalPortrait, ResultMeter, WorkMarks, actionClass, belowToolTabsTopLgClass, elementLine, rowPressClass, rowSelectedClass } from "./present";
 
 const ELEMENTS = ["Normal", "Fire", "Water", "Leaf", "Electricity", "Ice", "Earth", "Dark", "Dragon"] as const;
 
@@ -54,7 +54,7 @@ export function DexView({
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="中文、英文或编号" className={`${fieldClass} mt-2`} />
           </label>
           <div className="mt-4 grid gap-4">
-            <FilterGroup label="属性">
+            <FilterGroup label="属性" slide watch={element}>
               <Chip pressed={element === ""} onClick={() => setElement("")}>
                 全部
               </Chip>
@@ -64,12 +64,17 @@ export function DexView({
                 </Chip>
               ))}
             </FilterGroup>
-            <FilterGroup label="工作">
+            <FilterGroup label="工作" slide watch={job}>
               <Chip pressed={job === ""} onClick={() => setJob("")}>
                 全部
               </Chip>
               {WORK_JOBS.map((item) => (
-                <Chip key={item.id} pressed={job === item.id} onClick={() => setJob(item.id)}>
+                <Chip
+                  key={item.id}
+                  pressed={job === item.id}
+                  onClick={() => setJob(item.id)}
+                  icon={<img src={WORK_ICON[item.id]} alt="" width={16} height={16} className="size-4" />}
+                >
                   {item.label}
                 </Chip>
               ))}
@@ -119,13 +124,16 @@ export function DexView({
             <EmptyHint title="没有同时满足的帕鲁。" body="去掉一个属性，或把工作适性降回 1 级。编号可以只打 12 这种数字。" />
           </div>
         ) : (
-          <div className={listCardClass}>
-            <div className={`sticky z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${belowToolTabsTopClass}`}>
-              <span>帕鲁</span>
-              <span className="hidden sm:block">工作</span>
-              <span className="text-right">阶级</span>
-            </div>
-            <ul>
+          <ListFrame
+            columns="grid-cols-[minmax(0,1fr)_4.5rem] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]"
+            header={
+              <>
+                <span>帕鲁</span>
+                <span className="hidden sm:block">工作</span>
+                <span className="text-right">阶级</span>
+              </>
+            }
+          >
               {list.map((pal) => (
                 <li key={pal.id} className="border-b border-lab-hairline last:border-b-0">
                   <button
@@ -133,7 +141,7 @@ export function DexView({
                     aria-current={focusId === pal.id ? "true" : undefined}
                     onClick={() => onFocus(pal.id)}
                     className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${rowPressClass} ${
-                      focusId === pal.id ? "bg-lab-surface-2" : ""
+                      focusId === pal.id ? rowSelectedClass : ""
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-3">
@@ -154,11 +162,10 @@ export function DexView({
                   </button>
                 </li>
               ))}
-            </ul>
-          </div>
+          </ListFrame>
         )}
       </div>
-      <div className={`${selected ? "" : "hidden lg:block"} lg:sticky lg:self-start lg:overflow-y-auto ${belowToolTabsTopLgClass}`}>
+      <div className={`${selected ? "" : "hidden lg:block"} lg:sticky lg:z-10 lg:min-h-0 lg:self-start lg:overflow-y-auto ${belowToolTabsTopLgClass}`}>
         {selected ? (
           <DexDetail
             pal={selected}
@@ -266,16 +273,16 @@ function DexDetail({
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">掉落</h3>
       <DropBlock id={pal.id} />
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <button type="button" className={`${controlClass.primary} w-full sm:w-auto`} onClick={() => onCompare(pal.id)}>
+        <button type="button" className={`${actionClass.primary} w-full sm:w-auto`} onClick={() => onCompare(pal.id)}>
           加入对比
         </button>
-        <button type="button" className={`${controlClass.secondary} w-full sm:w-auto`} onClick={() => onBreed(pal.id)}>
+        <button type="button" className={`${actionClass.secondary} w-full sm:w-auto`} onClick={() => onBreed(pal.id)}>
           当作配种目标
         </button>
-        <button type="button" className={`${controlClass.quiet} w-full sm:w-auto`} onClick={() => onBuild(pal.id)}>
+        <button type="button" className={`${actionClass.secondary} w-full sm:w-auto`} onClick={() => onBuild(pal.id)}>
           去构筑
         </button>
-        <button type="button" className={`${controlClass.quiet} w-full sm:w-auto`} onClick={() => onBase(pal.id)}>
+        <button type="button" className={`${actionClass.secondary} w-full sm:w-auto`} onClick={() => onBase(pal.id)}>
           放进据点
         </button>
       </div>
@@ -312,13 +319,13 @@ function DropGroup({ title, items }: { title: string; items: DropLine[] }) {
   return (
     <div>
       <h4 className="text-sm text-lab-ink">{title}</h4>
-      <ul className="mt-1 border-t border-lab-hairline">
+      <ul className="mt-2 grid grid-cols-[2rem_max-content_3.5rem_4.5rem] justify-start gap-x-3 border-t border-lab-hairline">
         {items.map((item) => (
-          <li key={`${title}-${item.item}-${item.icon}`} className="flex min-h-11 items-center gap-3 border-b border-lab-hairline text-sm">
+          <li key={`${title}-${item.item}-${item.icon}`} className="col-span-4 grid min-h-11 grid-cols-subgrid items-center border-b border-lab-hairline text-sm">
             <img src={dropIconSrc(item.icon)} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" />
-            <span className="min-w-0 flex-1 text-lab-ink">{item.item}</span>
-            <span className="tabular-nums text-lab-ink-subtle">{item.qty}</span>
-            <span className="tabular-nums text-lab-ink-subtle">{item.prob}</span>
+            <span className="text-lab-ink">{item.item}</span>
+            <span className="text-right tabular-nums text-lab-ink-subtle">{item.qty}</span>
+            <span className="text-right tabular-nums text-lab-ink-subtle">{item.prob}</span>
           </li>
         ))}
       </ul>

@@ -1,13 +1,12 @@
 "use client";
 
-import { controlClass } from "@/components/lab/control";
 import { coverCrew, jobCandidates, suggestCrew } from "@/lib/palworld/crew";
 import { palTable } from "@/lib/palworld/table";
 import { WORK_HARD, WORK_ICON, WORK_JOBS, workEfficiency, type WorkHardId, type WorkJobId } from "@/lib/palworld/work";
 import { useMemo, useState } from "react";
 
 import { PalField } from "./fields";
-import { EmptyHint, NumberField, PalInline, WorkMarks } from "./present";
+import { Chip, EmptyHint, NumberField, PalInline, WorkMarks, actionClass } from "./present";
 
 export function BaseView({
   focusId,
@@ -44,15 +43,14 @@ export function BaseView({
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {WORK_JOBS.map((job) => (
-          <button
+          <Chip
             key={job.id}
-            type="button"
-            aria-pressed={jobs.includes(job.id)}
+            pressed={jobs.includes(job.id)}
             onClick={() => toggle(job.id)}
-            className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${jobs.includes(job.id) ? "text-lab-primary" : "text-lab-ink-subtle"}`}
+            icon={<img src={WORK_ICON[job.id]} alt="" width={16} height={16} className="size-4" />}
           >
             {job.label}
-          </button>
+          </Chip>
         ))}
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -62,22 +60,16 @@ export function BaseView({
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {WORK_HARD.map((mode) => (
-          <button
-            key={mode.id}
-            type="button"
-            aria-pressed={hard === mode.id}
-            onClick={() => setHard(mode.id)}
-            className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${hard === mode.id ? "text-lab-primary" : "text-lab-ink-subtle"}`}
-          >
+          <Chip key={mode.id} pressed={hard === mode.id} onClick={() => setHard(mode.id)}>
             {mode.label}
-          </button>
+          </Chip>
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className={controlClass.primary} onClick={fill} disabled={jobs.length === 0}>
+        <button type="button" className={actionClass.primary} onClick={fill} disabled={jobs.length === 0}>
           排出一班
         </button>
-        <button type="button" className={controlClass.quiet} onClick={() => setCrew([])}>
+        <button type="button" className={actionClass.secondary} onClick={() => setCrew([])}>
           清空班子
         </button>
       </div>
@@ -94,7 +86,7 @@ export function BaseView({
                   <PalInline id={id} />
                   {pal ? <WorkMarks pal={pal} /> : null}
                 </button>
-                <button type="button" className="min-h-11 text-lab-ink-subtle" onClick={() => setCrew((current) => current.filter((item) => item !== id))}>
+                <button type="button" className={actionClass.secondary} onClick={() => setCrew((current) => current.filter((item) => item !== id))}>
                   移出
                 </button>
               </li>
@@ -126,7 +118,7 @@ export function BaseView({
                     </span>
                     <button
                       type="button"
-                      className={controlClass.quiet}
+                      className={actionClass.secondary}
                       onClick={() => setCrew((current) => (current.includes(pick.palId) || current.length >= 15 ? current : [...current, pick.palId]))}
                     >
                       {crew.includes(pick.palId) ? "已在班" : "加入"}

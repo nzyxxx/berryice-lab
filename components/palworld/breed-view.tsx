@@ -1,13 +1,13 @@
 "use client";
 
-import { controlClass, fieldClass } from "@/components/lab/control";
+import { fieldClass } from "@/components/lab/control";
 import { breed, pairsFor } from "@/lib/palworld/breed";
 import { planBreeding } from "@/lib/palworld/plan";
 import { palLabel, palTable } from "@/lib/palworld/table";
 import { useState } from "react";
 
 import { PalField, PassiveField } from "./fields";
-import { EmptyHint, PalInline } from "./present";
+import { EmptyHint, PalInline, actionClass } from "./present";
 
 export function BreedView({
   leftId,
@@ -74,7 +74,7 @@ export function BreedView({
                     <span>→</span>
                     <PalInline id={step.childId} />
                     <span className="text-lab-ink-subtle">{step.via === "special" ? "特殊" : "普通"}</span>
-                    <button type="button" className={`${controlClass.quiet} ml-1`} onClick={() => onOpenPal(step.childId)}>
+                    <button type="button" className={actionClass.secondary} onClick={() => onOpenPal(step.childId)}>
                       看图鉴
                     </button>
                   </li>
@@ -120,7 +120,7 @@ export function BreedView({
               <p>{forward.ok ? forward.message : forward.message}</p>
               {forward.ok
                 ? forward.children.map((child) => (
-                    <button key={child.id} type="button" className={`${controlClass.quiet} mt-2 inline-flex items-center gap-2`} onClick={() => onOpenPal(child.id)}>
+                    <button key={child.id} type="button" className={`${actionClass.secondary} mt-2`} onClick={() => onOpenPal(child.id)}>
                       看 <PalInline id={child.id} />
                     </button>
                   ))

@@ -1,46 +1,148 @@
+"use client";
+
 import { fieldClass } from "@/components/lab/control";
 import { glassSurfaceClass } from "@/components/uiverse/glass-surface";
 import { palIconSrc } from "@/lib/palworld/content";
 import { elementLabel, palLabel, palTable } from "@/lib/palworld/table";
 import { WORK_ICON, WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
-import type { ReactNode } from "react";
+import { Check } from "lucide-react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const pressEase =
-  "transition-[transform,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "origin-center transition-[transform,scale,background-color,color,border-color,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none motion-reduce:active:scale-100";
+
+const actionFocus =
+  "outline-none focus-visible:ring-2 focus-visible:ring-lab-primary disabled:pointer-events-none disabled:opacity-40";
+
+/** 同级操作：一个实心主按钮，其余同一描边胶囊。按下是缩小加底色变深，位移在 transition 里。 */
+export const actionClass = {
+  primary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-lab-ink px-4 text-sm font-medium text-lab-canvas hover:bg-lab-ink/88 active:scale-[0.98] active:bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:active:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))] ${pressEase} ${actionFocus}`,
+  secondary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-lab-hairline bg-transparent px-4 text-sm font-medium text-lab-ink hover:border-lab-ink/30 hover:bg-lab-surface-2 active:scale-[0.98] active:bg-lab-surface-3 ${pressEase} ${actionFocus}`,
+} as const;
+
+const TrackContext = createContext(false);
+
+export function ChipTrack({ className, watch, children }: { className?: string; watch: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [pressing, setPressing] = useState(false);
+
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const selected = root.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!selected) return;
+    const rb = root.getBoundingClientRect();
+    const sb = selected.getBoundingClientRect();
+    setBox({
+      x: Math.round(sb.left - rb.left),
+      y: Math.round(sb.top - rb.top),
+      w: Math.round(sb.width),
+      h: Math.round(sb.height),
+    });
+  }, [watch]);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const measure = () => {
+      const selected = root.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!selected) return;
+      const rb = root.getBoundingClientRect();
+      const sb = selected.getBoundingClientRect();
+      const next = {
+        x: Math.round(sb.left - rb.left),
+        y: Math.round(sb.top - rb.top),
+        w: Math.round(sb.width),
+        h: Math.round(sb.height),
+      };
+      setBox((prev) => (prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h ? prev : next));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  return (
+    <TrackContext.Provider value={box != null}>
+      <div
+        ref={ref}
+        className={`relative isolate ${className ?? ""}`}
+        onPointerDown={(event) => {
+          const target = event.target;
+          if (target instanceof Element && target.closest('[aria-pressed="true"]')) setPressing(true);
+        }}
+        onPointerUp={() => setPressing(false)}
+        onPointerCancel={() => setPressing(false)}
+        onPointerLeave={() => setPressing(false)}
+      >
+        {box ? (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute z-0 origin-center rounded-full motion-reduce:scale-100 ${
+              pressing
+                ? "scale-[0.98] bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))]"
+                : "bg-lab-ink dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))]"
+            } transition-[left,top,width,height,transform,scale,background-color] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none`}
+            style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+          />
+        ) : null}
+        {children}
+      </div>
+    </TrackContext.Provider>
+  );
+}
 
 export function Chip({
   pressed,
   onClick,
   compact,
+  icon,
   children,
 }: {
   pressed?: boolean;
   onClick: () => void;
   compact?: boolean;
+  icon?: ReactNode;
   children: ReactNode;
 }) {
+  const tracked = useContext(TrackContext);
+  const fill = pressed
+    ? tracked
+      ? "border border-transparent bg-transparent text-lab-canvas active:bg-transparent dark:text-lab-ink"
+      : "border border-transparent bg-lab-ink text-lab-canvas shadow-none active:bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))] dark:text-lab-ink dark:active:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))]"
+    : "border border-lab-hairline bg-transparent text-lab-ink-muted hover:text-lab-ink active:bg-lab-surface-3";
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-11 origin-center items-center rounded-full text-sm outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
-        compact ? "w-full min-w-0 justify-center px-0 text-[13px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
-      } ${
-        pressed
-          ? "border border-transparent bg-lab-ink text-lab-canvas shadow-none dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))] dark:text-lab-ink"
-          : "border border-lab-hairline bg-transparent text-lab-ink-muted hover:text-lab-ink"
-      }`}
+      className={`relative z-[1] inline-flex min-h-11 items-center overflow-hidden rounded-full text-sm active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
+        compact ? "w-full min-w-0 justify-center px-1 text-[11px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
+      } ${fill}`}
     >
-      {children}
+      <span
+        aria-hidden
+        className={`grid shrink-0 place-items-center overflow-hidden transition-[opacity,transform,scale,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-none ${
+          pressed ? "mr-1 w-2 scale-100 opacity-100 blur-none sm:mr-2 sm:w-3.5" : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
+        }`}
+      >
+        <Check className="size-2 sm:size-3.5" strokeWidth={2.5} />
+      </span>
+      {icon ? <span className="mr-2 inline-flex size-4 shrink-0 items-center justify-center">{icon}</span> : null}
+      <span className={compact ? "whitespace-nowrap" : "min-w-0 truncate"}>{children}</span>
     </button>
   );
 }
 
-export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-surface-3 ${pressEase}`;
+export const rowPressClass = `active:scale-[0.98] active:bg-[color-mix(in_srgb,var(--lab-ink)_18%,var(--lab-canvas))] ${pressEase}`;
 
-export const listCardClass = "mt-4 rounded-2xl border border-lab-hairline";
+export const rowSelectedClass = "bg-[color-mix(in_srgb,var(--lab-ink)_12%,var(--lab-canvas))]";
 
 export const toolTabsTopClass = "top-[var(--lab-header-bottom)] h-[var(--pal-tool-tabs)]";
 
@@ -57,12 +159,43 @@ export function FilterDeck({ children }: { children: ReactNode }) {
   );
 }
 
-export function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
+export function FilterGroup({
+  label,
+  slide,
+  watch = "",
+  children,
+}: {
+  label: string;
+  slide?: boolean;
+  watch?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="min-w-0">
       <p className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">{children}</div>
+      {slide ? (
+        <ChipTrack watch={watch} className="mt-2 flex flex-wrap gap-2">
+          {children}
+        </ChipTrack>
+      ) : (
+        <div className="mt-2 flex flex-wrap gap-2">{children}</div>
+      )}
     </div>
+  );
+}
+
+/** 列名固定在滚动区外面。行在自己的滚动盒里走，不会从列名分割线下面穿过去。 */
+export function ListFrame({ columns, header, children }: { columns: string; header: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      <div className="h-4" aria-hidden />
+      <div
+        className={`sticky z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas ${belowToolTabsTopClass}`}
+      >
+        <div className={`grid shrink-0 gap-3 border-b border-lab-hairline px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${columns}`}>{header}</div>
+        <ul className="min-h-0 flex-1 snap-y snap-proximity overflow-y-auto overscroll-y-contain [&>li]:snap-start">{children}</ul>
+      </div>
+    </>
   );
 }
 

@@ -12,7 +12,7 @@ import { BuildView } from "./build-view";
 import { CompareView } from "./compare-view";
 import { DexView } from "./dex-view";
 import { PassiveView } from "./passive-view";
-import { Chip, FilterDeck, PalPortrait, WorkMarks, elementLine, toolTabsTopClass } from "./present";
+import { Chip, ChipTrack, FilterDeck, PalPortrait, WorkMarks, elementLine, toolTabsTopClass } from "./present";
 
 const TABS = [
   { id: "dex", label: "图鉴" },
@@ -142,17 +142,14 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
       </div>
       </div>
       <div className={dexOpen ? "h-0 lg:h-4" : "h-4"} aria-hidden />
-      <div
-        aria-label="帕鲁工具"
-        className={glassSurfaceClass(
-          `sticky z-40 grid grid-cols-6 items-center gap-1 px-1 sm:flex sm:flex-nowrap sm:gap-2 sm:px-2 ${toolTabsTopClass}`
-        )}
-      >
-        {TABS.map((item) => (
-          <Chip key={item.id} compact pressed={tab === item.id} onClick={() => remember(item.id)}>
-            {item.label}
-          </Chip>
-        ))}
+      <div aria-label="帕鲁工具" className={glassSurfaceClass(`sticky z-40 ${toolTabsTopClass}`)}>
+        <ChipTrack watch={tab} className="grid h-full grid-cols-6 items-center gap-1 px-1 sm:flex sm:flex-nowrap sm:gap-2 sm:px-2">
+          {TABS.map((item) => (
+            <Chip key={item.id} compact pressed={tab === item.id} onClick={() => remember(item.id)}>
+              {item.label}
+            </Chip>
+          ))}
+        </ChipTrack>
       </div>
 
       <div className={dexOpen ? "mt-4 lg:mt-8" : "mt-8"} role="tabpanel">
