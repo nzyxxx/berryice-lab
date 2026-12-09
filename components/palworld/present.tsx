@@ -10,23 +10,102 @@ import { Check } from "lucide-react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const pressEase =
-  "origin-center transition-[transform,scale,background-color,color,border-color,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "pal-press origin-center transition-[transform,scale,box-shadow,background-color,color,border-color,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none";
 
 const actionFocus =
   "outline-none focus-visible:ring-2 focus-visible:ring-lab-primary disabled:pointer-events-none disabled:opacity-40";
 
-/** 同级操作：一个实心主按钮，其余同一描边胶囊。按下是缩小加底色变深，位移在 transition 里。 */
+/** 同级操作：一个实心主按钮，其余同一描边胶囊。按下走 pal-press，不再用 0.98。 */
 export const actionClass = {
-  primary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-lab-ink px-4 text-sm font-medium text-lab-canvas hover:bg-lab-ink/88 active:scale-[0.98] active:bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:active:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))] ${pressEase} ${actionFocus}`,
-  secondary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-lab-hairline bg-transparent px-4 text-sm font-medium text-lab-ink hover:border-lab-ink/30 hover:bg-lab-surface-2 active:scale-[0.98] active:bg-lab-surface-3 ${pressEase} ${actionFocus}`,
+  primary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-lab-ink px-4 text-sm font-medium text-lab-canvas hover:bg-lab-ink/88 active:bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:active:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))] ${pressEase} ${actionFocus}`,
+  secondary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-lab-hairline bg-transparent px-4 text-sm font-medium text-lab-ink hover:border-lab-ink/30 hover:bg-lab-surface-2 active:bg-lab-surface-3 ${pressEase} ${actionFocus}`,
 } as const;
+
+/** 按下 0.96，松手先到 1.01 再回到 1。减少动效时不缩放。 */
+export function installPalPress(root: Document | HTMLElement) {
+  let held: HTMLElement[] = [];
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function jump(el: HTMLElement, next: string) {
+    const current = getComputedStyle(el).scale;
+    el.style.scale = current === "none" || current === "" ? "1" : current;
+    void el.offsetWidth;
+    el.style.scale = next;
+  }
+
+  function group(el: HTMLElement) {
+    const nodes = [el];
+    if (el.getAttribute("aria-pressed") === "true") {
+      const pill = el.closest("[data-chip-track]")?.querySelector<HTMLElement>("[data-chip-pill]");
+      if (pill) nodes.push(pill);
+    }
+    return nodes;
+  }
+
+  function settle(node: HTMLElement) {
+    const onOver = (event: TransitionEvent) => {
+      if (event.propertyName !== "scale") return;
+      node.removeEventListener("transitionend", onOver);
+      if (node.dataset.press !== "over") return;
+      delete node.dataset.press;
+      jump(node, "1");
+      const clear = (done: TransitionEvent) => {
+        if (done.propertyName !== "scale") return;
+        node.removeEventListener("transitionend", clear);
+        if (node.dataset.press) return;
+        node.style.scale = "";
+      };
+      node.addEventListener("transitionend", clear);
+    };
+    node.addEventListener("transitionend", onOver);
+  }
+
+  function down(event: Event) {
+    if (!(event instanceof PointerEvent) || event.button !== 0 || reduced()) return;
+    const el = (event.target as Element | null)?.closest?.(".pal-press");
+    if (!(el instanceof HTMLElement) || !root.contains(el)) return;
+    held.forEach((node) => {
+      delete node.dataset.press;
+    });
+    held = group(el);
+    held.forEach((node) => {
+      node.dataset.press = "down";
+      jump(node, "0.96");
+    });
+  }
+
+  function up() {
+    const nodes = held;
+    held = [];
+    if (reduced()) {
+      nodes.forEach((node) => {
+        delete node.dataset.press;
+        node.style.scale = "";
+      });
+      return;
+    }
+    nodes.forEach((node) => {
+      node.dataset.press = "over";
+      jump(node, "1.01");
+      settle(node);
+    });
+  }
+
+  root.addEventListener("pointerdown", down);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+  return () => {
+    root.removeEventListener("pointerdown", down);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+  };
+}
 
 const TrackContext = createContext(false);
 
 export function ChipTrack({ className, watch, children }: { className?: string; watch: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const [pressing, setPressing] = useState(false);
 
   useLayoutEffect(() => {
     const root = ref.current;
@@ -70,25 +149,12 @@ export function ChipTrack({ className, watch, children }: { className?: string; 
 
   return (
     <TrackContext.Provider value={box != null}>
-      <div
-        ref={ref}
-        className={`relative isolate ${className ?? ""}`}
-        onPointerDown={(event) => {
-          const target = event.target;
-          if (target instanceof Element && target.closest('[aria-pressed="true"]')) setPressing(true);
-        }}
-        onPointerUp={() => setPressing(false)}
-        onPointerCancel={() => setPressing(false)}
-        onPointerLeave={() => setPressing(false)}
-      >
+      <div ref={ref} data-chip-track="" className={`relative isolate ${className ?? ""}`}>
         {box ? (
           <span
             aria-hidden
-            className={`pointer-events-none absolute z-0 origin-center rounded-full motion-reduce:scale-100 ${
-              pressing
-                ? "scale-[0.98] bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))]"
-                : "bg-lab-ink dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))]"
-            } transition-[left,top,width,height,transform,scale,background-color] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none`}
+            data-chip-pill=""
+            className={`pal-press pointer-events-none absolute z-0 origin-center rounded-full bg-lab-ink motion-reduce:scale-100 dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))] transition-[left,top,width,height,transform,scale,background-color] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none`}
             style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
           />
         ) : null}
@@ -122,7 +188,7 @@ export function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`relative z-[1] inline-flex min-h-11 items-center overflow-hidden rounded-full text-sm active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
+      className={`relative z-[1] inline-flex min-h-11 items-center overflow-hidden rounded-full text-sm focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
         compact ? "w-full min-w-0 justify-center px-1 text-[11px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
       } ${fill}`}
     >
@@ -140,7 +206,7 @@ export function Chip({
   );
 }
 
-export const rowPressClass = `active:scale-[0.98] active:bg-[color-mix(in_srgb,var(--lab-ink)_18%,var(--lab-canvas))] ${pressEase}`;
+export const rowPressClass = `active:bg-[color-mix(in_srgb,var(--lab-ink)_18%,var(--lab-canvas))] ${pressEase}`;
 
 export const rowSelectedClass = "bg-[color-mix(in_srgb,var(--lab-ink)_12%,var(--lab-canvas))]";
 
@@ -193,7 +259,7 @@ export function ListFrame({ columns, header, children }: { columns: string; head
         className={`sticky z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas ${belowToolTabsTopClass}`}
       >
         <div className={`grid shrink-0 gap-3 border-b border-lab-hairline px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${columns}`}>{header}</div>
-        <ul className="min-h-0 flex-1 snap-y snap-proximity overflow-y-auto overscroll-y-contain [&>li]:snap-start">{children}</ul>
+        <ul className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain [&>li]:snap-start">{children}</ul>
       </div>
     </>
   );

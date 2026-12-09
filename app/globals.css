@@ -2615,3 +2615,14 @@ html.home-motion [data-reveal].is-shown {
     animation: none !important;
   }
 }
+
+/* 帕鲁工具按下：0.96，松手到 1.01 再回 1。只这一处，不叠 ClickPulse。
+   首页主按钮仍是 DESIGN.md 的 scale(0.98)。 */
+.pal-press[data-press="down"] {
+  box-shadow: inset 0 2px 8px color-mix(in srgb, var(--lab-ink) 22%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pal-press[data-press="down"] {
+    box-shadow: none;
+  }
+}

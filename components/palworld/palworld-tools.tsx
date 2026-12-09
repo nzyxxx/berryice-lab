@@ -4,7 +4,7 @@ import { fieldClass } from "@/components/lab/control";
 import { glassSurfaceClass } from "@/components/uiverse/glass-surface";
 import { browsePals } from "@/lib/palworld/search";
 import { DATA_VERSION, palLabel, palTable } from "@/lib/palworld/table";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { BaseView } from "./base-view";
 import { BreedView } from "./breed-view";
@@ -12,7 +12,7 @@ import { BuildView } from "./build-view";
 import { CompareView } from "./compare-view";
 import { DexView } from "./dex-view";
 import { PassiveView } from "./passive-view";
-import { Chip, ChipTrack, FilterDeck, PalPortrait, WorkMarks, elementLine, toolTabsTopClass } from "./present";
+import { Chip, ChipTrack, FilterDeck, PalPortrait, WorkMarks, elementLine, installPalPress, toolTabsTopClass } from "./present";
 
 const TABS = [
   { id: "dex", label: "图鉴" },
@@ -88,6 +88,8 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
   }
 
   const dexOpen = tab === "dex" && Boolean(focusId);
+
+  useEffect(() => installPalPress(document), []);
 
   return (
     <>
