@@ -86,8 +86,11 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
     remember("compare", { pal: id });
   }
 
+  const dexOpen = tab === "dex" && Boolean(focusId);
+
   return (
     <>
+      <div className={dexOpen ? "max-lg:hidden" : ""}>
       <p className="text-[11px] tracking-[0.18em] text-lab-primary">工具 / 幻兽帕鲁</p>
       <h1 className="mt-3 text-display-section text-balance tracking-tight">先查到那一只</h1>
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
@@ -136,7 +139,8 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
           ) : null}
         </FilterDeck>
       </div>
-      <div aria-label="帕鲁工具" className="mt-4 grid grid-cols-6 gap-1 sm:flex sm:flex-wrap sm:gap-2">
+      </div>
+      <div aria-label="帕鲁工具" className={`grid grid-cols-6 gap-1 sm:flex sm:flex-wrap sm:gap-2 ${dexOpen ? "mt-0 lg:mt-4" : "mt-4"}`}>
         {TABS.map((item) => (
           <Chip key={item.id} compact pressed={tab === item.id} onClick={() => remember(item.id)}>
             {item.label}
@@ -144,7 +148,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         ))}
       </div>
 
-      <div className="mt-8" role="tabpanel">
+      <div className={dexOpen ? "mt-4 lg:mt-8" : "mt-8"} role="tabpanel">
         {tab === "dex" ? (
           <DexView
             focusId={focusId}
@@ -215,7 +219,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
           <p>
             帕鲁、特殊组合、词条、伙伴技能和主动技能来自 PalSphere 对 Palworld {DATA_VERSION.game} 客户端表的整理，提取于 {DATA_VERSION.extractedAt}。中文帕鲁名和词条名按内部 id 对照游戏简体字符串。作业速度表来自 2026-09-25 的 BP_PalGameSetting。中文技能名、伙伴技能、掉落和帕鲁图标来自 paldb.cc 的简体中文页。
           </p>
-          <p>没有词条互斥表。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条只列了写明的那些。</p>
+          <p>没有词条互斥表。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条来自 paldb.cc 的简体中文页。</p>
         </div>
       </details>
       <button

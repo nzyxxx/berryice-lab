@@ -1,4 +1,5 @@
 import dropsJson from "./data/drops.json";
+import innateZhJson from "./data/innate-zh.json";
 import partnerZhJson from "./data/partner-zh.json";
 import skillZhJson from "./data/skill-zh.json";
 
@@ -17,6 +18,7 @@ export type PalDrops = {
 const skillZh = skillZhJson as Record<string, string>;
 const partnerZh = partnerZhJson as Record<string, { title: string; desc: string }>;
 const drops = dropsJson as Record<string, PalDrops>;
+const innateZh = innateZhJson as Record<string, { id: string; name: string }[]>;
 
 const emptyDrops: PalDrops = { normal: [], alpha: [] };
 
@@ -30,6 +32,12 @@ export function partnerCopy(id: string): { title: string; desc: string } | null 
 
 export function palDrops(id: string): PalDrops {
   return drops[id] ?? emptyDrops;
+}
+
+export function innateLine(id: string): string {
+  const list = innateZh[id] ?? [];
+  if (list.length === 0) return "没有天生词条。";
+  return list.map((item) => item.name).join("、");
 }
 
 export function palIconSrc(id: string): string {

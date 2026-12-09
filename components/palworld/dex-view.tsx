@@ -3,7 +3,7 @@
 import { controlClass, fieldClass } from "@/components/lab/control";
 import { browsePals } from "@/lib/palworld/search";
 import { combatStat } from "@/lib/palworld/stats";
-import { dropIconSrc, palDrops, partnerCopy, skillLabel, type DropLine } from "@/lib/palworld/content";
+import { dropIconSrc, innateLine, palDrops, partnerCopy, skillLabel, type DropLine } from "@/lib/palworld/content";
 import { elementLabel, palLabel, palTable } from "@/lib/palworld/table";
 import { WORK_ICON } from "@/lib/palworld/work";
 import { sizeLabel, travelLabel } from "@/lib/palworld/text";
@@ -243,11 +243,7 @@ function DexDetail({
         </ul>
       )}
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">天生词条</h3>
-      <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">
-        {pal.innate.length > 0
-          ? pal.innate.map((id) => palTable.passiveById.get(id)?.name ?? id).join("、")
-          : "未写明天生词条。"}
-      </p>
+      <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">{innateLine(pal.id)}</p>
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">伙伴技能</h3>
       <PartnerBlock id={pal.id} />
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">主动技能</h3>
@@ -258,10 +254,10 @@ function DexDetail({
           {pal.skills.map((skill) => (
             <li key={`${skill.level}-${skill.name}`} className="flex min-h-11 items-center justify-between gap-3 border-b border-lab-hairline text-sm">
               <span className="text-lab-ink">
-                Lv.{skill.level} {skillLabel(skill.name)}
+                等级 {skill.level} {skillLabel(skill.name)}
               </span>
               <span className="text-lab-ink-subtle">
-                {elementLabel(skill.element)} · 威力 {skill.power}
+                {skill.element === "Normal" ? "无属性" : elementLabel(skill.element)} · 威力 {skill.power}
               </span>
             </li>
           ))}
@@ -269,17 +265,17 @@ function DexDetail({
       )}
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">掉落</h3>
       <DropBlock id={pal.id} />
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className={controlClass.primary} onClick={() => onCompare(pal.id)}>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <button type="button" className={`${controlClass.primary} w-full sm:w-auto`} onClick={() => onCompare(pal.id)}>
           加入对比
         </button>
-        <button type="button" className={controlClass.secondary} onClick={() => onBreed(pal.id)}>
+        <button type="button" className={`${controlClass.secondary} w-full sm:w-auto`} onClick={() => onBreed(pal.id)}>
           当作配种目标
         </button>
-        <button type="button" className={controlClass.quiet} onClick={() => onBuild(pal.id)}>
+        <button type="button" className={`${controlClass.quiet} w-full sm:w-auto`} onClick={() => onBuild(pal.id)}>
           去构筑
         </button>
-        <button type="button" className={controlClass.quiet} onClick={() => onBase(pal.id)}>
+        <button type="button" className={`${controlClass.quiet} w-full sm:w-auto`} onClick={() => onBase(pal.id)}>
           放进据点
         </button>
       </div>
@@ -290,9 +286,13 @@ function DexDetail({
 function PartnerBlock({ id }: { id: string }) {
   const copy = partnerCopy(id);
   if (!copy) return <p className="mt-2 text-sm text-lab-ink-subtle">没有伙伴技能记录。</p>;
+  const title = copy.title.trim();
+  const named = title !== "" && title !== "-";
   return (
     <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">
-      <span className="text-lab-ink">{copy.title}</span>。{copy.desc}
+      {named ? <span className="text-lab-ink">{title}</span> : null}
+      {named ? "。" : null}
+      {copy.desc}
     </p>
   );
 }

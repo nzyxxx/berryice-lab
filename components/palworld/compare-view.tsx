@@ -1,6 +1,6 @@
 "use client";
 
-import { dropIconSrc, palDrops, partnerCopy } from "@/lib/palworld/content";
+import { dropIconSrc, innateLine, palDrops, partnerCopy } from "@/lib/palworld/content";
 import { combatStat } from "@/lib/palworld/stats";
 import { palLabel, palTable } from "@/lib/palworld/table";
 import { sizeLabel, travelLabel } from "@/lib/palworld/text";
@@ -114,7 +114,7 @@ function compareRows(pals: PalRecord[]): { label: string; cells: { text: ReactNo
         (pal) => pal.work[job.id] ?? 0
       )
     ),
-    line("天生词条", (pal) => (pal.innate.length ? pal.innate.map((id) => palTable.passiveById.get(id)?.name ?? id).join("、") : "未写明")),
+    line("天生词条", (pal) => innateLine(pal.id)),
     line("伙伴技能", (pal) => partnerCopy(pal.id)?.title ?? "没有"),
     line("掉落", (pal) => <DropNames id={pal.id} />),
   ];
