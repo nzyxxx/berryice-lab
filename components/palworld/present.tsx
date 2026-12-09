@@ -35,8 +35,8 @@ export function Chip({
 
 export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-surface-3 ${pressEase}`;
 
-/** 手机回顶是 44px 圆、距右边 20px。页面已留 24px，圆仍盖住右边 40px，再留 64px 才让阶级离开它。 */
-export const rankClearanceClass = "py-2 pl-3 pr-16 sm:px-3";
+/** 手机回顶圆在视口右缘往里 64px，页面已有 24px。卡片再收 48px，圆就落在卡片外面。 */
+export const listCardClass = "mt-4 max-sm:mr-12 rounded-2xl border border-lab-hairline";
 
 export function FilterDeck({ children }: { children: ReactNode }) {
   return (
