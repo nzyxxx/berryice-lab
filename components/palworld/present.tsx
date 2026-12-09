@@ -120,8 +120,10 @@ export function WorkMarks({ pal }: { pal: PalRecord }) {
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
       {jobs.map((job) => (
         <span key={job.id} className="inline-flex items-center gap-1">
-          <img src={WORK_ICON[job.id]} alt={job.label} width={16} height={16} className="size-4 shrink-0" />
-          <span className="tabular-nums">{pal.work[job.id]}</span>
+          <img src={WORK_ICON[job.id]} alt="" width={16} height={16} className="size-4 shrink-0" />
+          <span>
+            {job.label} <span className="tabular-nums">{pal.work[job.id]}</span>
+          </span>
         </span>
       ))}
     </span>
