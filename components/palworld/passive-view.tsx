@@ -104,7 +104,7 @@ export function PassiveView({
           搜词条
           <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="传说、工作速度、Lucky" className={`${fieldClass} mt-2`} />
         </label>
-        <div className="mt-4 grid gap-4">
+        <div className="mt-3.5 grid gap-3.5">
           <FilterGroup label="效果">
             {STATS.map(([id, label]) => (
               <Chip key={id} pressed={stat === id} onClick={() => setStat(id)}>
@@ -209,12 +209,12 @@ function PassiveDetail({
         {passive.unnamed ? " · 没有中文名" : ""}
       </p>
       {passive.effects.length === 0 ? (
-        <p className="mt-4 text-sm leading-relaxed text-lab-ink">
+        <p className="mt-3.5 text-sm leading-relaxed text-lab-ink">
           没有解析出百分比，不能拿去算攻击、防御或工作速度。{passive.note ? passive.note : "说明里也没有可核对的数字。"}
           继承规划仍然可以选它，只是构筑页不会因此改数字。
         </p>
       ) : (
-        <ul className="mt-4 border-t border-lab-hairline">
+        <ul className="mt-3.5 border-t border-lab-hairline">
           {passive.effects.map((effect, index) => (
             <li key={`${effect.stat}-${index}`} className="border-b border-lab-hairline py-3 text-sm text-lab-ink">
               {passiveSummary({ ...passive, effects: [effect] })}
@@ -225,7 +225,7 @@ function PassiveDetail({
       {passive.filled ? <p className="mt-3 text-sm text-lab-ink-muted">数字是从 1.0.5 的说明文字核对的，效果栏本身是空的。</p> : null}
       {passive.note && passive.effects.length > 0 ? <p className="mt-3 text-sm text-lab-ink-muted">{passive.note}</p> : null}
       <p className="mt-3 text-sm text-lab-ink-subtle">这张表没有词条互斥。相同的一条在父母两边都有，也不会更容易抽中。</p>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-10 flex flex-wrap gap-2">
         <button type="button" className={actionClass.primary} onClick={onPlan}>
           用这条规划
         </button>
@@ -310,7 +310,7 @@ function PassivePlan({
           ) : null}
         </div>
       ) : null}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-10 flex flex-wrap gap-2">
         <button type="button" className={actionClass.primary} onClick={onBreed} disabled={pool.length === 0}>
           去配种看路线
         </button>

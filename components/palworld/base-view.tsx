@@ -41,7 +41,7 @@ export function BaseView({
       <p className="max-w-xl text-sm leading-relaxed text-lab-ink-subtle">
         先勾要覆盖的工作，再排一班。每人只占一个名额。速度按基础 70 和适性表，个体值不加。浓缩每星给全部适性 +1，这是 1.0 的公开规则。
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2">
         {WORK_JOBS.map((job) => (
           <Chip
             key={job.id}
@@ -53,19 +53,19 @@ export function BaseView({
           </Chip>
         ))}
       </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="mt-3.5 grid gap-3.5 sm:grid-cols-3">
         <NumberField label="至少适性" value={minRank} min={1} max={4} onChange={setMinRank} />
         <NumberField label="浓缩星" value={stars} min={0} max={4} onChange={setStars} />
         <NumberField label="工作速度强化" value={souls} min={0} max={20} onChange={setSouls} />
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2">
         {WORK_HARD.map((mode) => (
           <Chip key={mode.id} pressed={hard === mode.id} onClick={() => setHard(mode.id)}>
             {mode.label}
           </Chip>
         ))}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2">
         <button type="button" className={actionClass.primary} onClick={fill} disabled={jobs.length === 0}>
           排出一班
         </button>
@@ -74,15 +74,15 @@ export function BaseView({
         </button>
       </div>
       {jobs.length === 0 ? <EmptyHint title="还没选工作。" body="生火、浇水、手工和搬运是据点最常先补的四项。点上面的名字再排班。" /> : null}
-      <section className="mt-8">
+      <section className="mt-10">
         <h2 className="text-[11px] tracking-[0.18em] text-lab-primary">这一班 · {crew.length} 只</h2>
         {crew.length === 0 ? <p className="mt-2 text-sm text-lab-ink-subtle">还没有人。排出一班，或从下面的候选人里加。</p> : null}
-        <ul className="mt-2 border-t border-lab-hairline">
+        <ul className="mt-3.5 border-t border-lab-hairline">
           {crew.map((id) => {
             const pal = palTable.byId.get(id);
             return (
               <li key={id} className="flex min-h-11 items-center justify-between gap-3 border-b border-lab-hairline text-sm">
-                <button type="button" className="flex min-w-0 items-center gap-2 text-left text-lab-ink" onClick={() => onFocus(id)}>
+                <button type="button" className="flex min-w-0 items-center gap-1.5 text-left text-lab-ink" onClick={() => onFocus(id)}>
                   <PalInline id={id} />
                   {pal ? <WorkMarks pal={pal} /> : null}
                 </button>
@@ -94,7 +94,7 @@ export function BaseView({
           })}
         </ul>
       </section>
-      <section className="mt-8 grid gap-6">
+      <section className="mt-10 grid gap-10">
         {jobs.map((job) => {
           const meta = WORK_JOBS.find((item) => item.id === job);
           const covered = coverage.find((item) => item.job === job);
@@ -104,15 +104,15 @@ export function BaseView({
               <h3 className="text-sm font-medium text-lab-ink">
                 {meta?.label} · {covered?.ok ? "班子里有人够级" : "还缺"}
               </h3>
-              <p className="mt-1 text-xs text-lab-ink-subtle">
+              <p className="mt-2 text-xs text-lab-ink-subtle">
                 {covered?.members.length
                   ? `在班：${covered.members.map((member) => `${nameOf(member.palId)} ${member.rank} 级`).join("、")}`
                   : "班子里还没人会这个。"}
               </p>
-              <ul className="mt-2">
+              <ul className="mt-3.5">
                 {picks.map((pick) => (
                   <li key={pick.palId} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-                    <span className="flex min-w-0 items-center gap-2 text-lab-ink">
+                    <span className="flex min-w-0 items-center gap-1.5 text-lab-ink">
                       <PalInline id={pick.palId} />
                       <span className="text-lab-ink-subtle">适性 {pick.rank} · {trim(pick.power)}</span>
                     </span>
@@ -131,9 +131,9 @@ export function BaseView({
           );
         })}
       </section>
-      <section className="mt-8 border-t border-lab-hairline pt-6">
+      <section className="mt-10 border-t border-lab-hairline pt-10">
         <h2 className="text-[11px] tracking-[0.18em] text-lab-primary">当前这只的速度</h2>
-        <div className="mt-4 max-w-xl">
+        <div className="mt-3.5 max-w-xl">
           <PalField label="从图鉴带过来" pals={palTable.pals} value={focusId} onChange={onFocus} />
         </div>
         {focus && focusWork ? (

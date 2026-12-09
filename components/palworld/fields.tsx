@@ -62,7 +62,7 @@ export function PalField({
   return (
     <div>
       <p className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</p>
-      <div className="mt-2 flex items-start gap-3">
+      <div className="mt-2 flex items-start gap-1.5">
         {selected ? <PalPortrait id={selected.id} name={selected.name} size={40} /> : null}
         <div className="min-w-0 flex-1">
         <div className="relative">
@@ -137,7 +137,7 @@ export function PalField({
                     index === active ? "bg-lab-primary/20 shadow-[inset_3px_0_0_var(--lab-primary)]" : ""
                   }`}
                 >
-                  <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     <PalPortrait id={pal.id} name={pal.name} size={40} />
                     <span className="min-w-0">
                     <span className="block truncate text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>

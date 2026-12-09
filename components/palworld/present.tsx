@@ -254,7 +254,7 @@ export function FilterGroup({
 export function ListFrame({ columns, header, children }: { columns: string; header: ReactNode; children: ReactNode }) {
   return (
     <>
-      <div className="h-4" aria-hidden />
+      <div className="h-10" aria-hidden />
       <div
         className={`sticky z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas ${belowToolTabsTopClass}`}
       >

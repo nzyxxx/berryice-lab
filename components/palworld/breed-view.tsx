@@ -52,15 +52,15 @@ export function BreedView({
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-lab-ink-subtle">
           先定要的那一只和词条。普通池里的可以直接抓，下面仍给一条用更常见亲代配出来的路。不在池里的会把特殊组合往上展开。
         </p>
-        <div className="mt-6 max-w-xl">
+        <div className="mt-3.5 max-w-xl">
           <PalField label="目标帕鲁" pals={palTable.pals} value={targetId} onChange={onTarget} />
         </div>
-        <div className="mt-6 max-w-xl">
+        <div className="mt-3.5 max-w-xl">
           <PassiveField label="想留下的词条" passives={palTable.passives} value={desired} onChange={onDesired} />
         </div>
         {!plan ? <EmptyHint title="还没选目标。" body="从图鉴点「当作配种目标」，或在这里搜名字。词条可以先去词条库点开再拿过来。" /> : null}
         {plan ? (
-          <div className="mt-6 grid gap-3 text-sm leading-relaxed text-lab-ink">
+          <div className="mt-10 grid gap-2 text-sm leading-relaxed text-lab-ink">
             <p>{plan.tree.note}</p>
             {plan.steps.length === 0 ? <p>这一只不用往上配。同种互配就能留下种类。</p> : null}
             {plan.steps.length > 0 ? (

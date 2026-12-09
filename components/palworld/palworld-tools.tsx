@@ -95,17 +95,17 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
     <>
       <div className={dexOpen ? "max-lg:hidden" : ""}>
       <p className="text-[11px] tracking-[0.18em] text-lab-primary">工具 / 幻兽帕鲁</p>
-      <h1 className="mt-3 text-display-section text-balance tracking-tight">先查到那一只</h1>
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
+      <h1 className="mt-2 text-display-section text-balance tracking-tight">先查到那一只</h1>
+      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
         图鉴用来核对种族、工作和配种阶级。确认要留，再去对比、配种、构筑或据点。
       </p>
-      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-lab-hairline bg-lab-hairline sm:grid-cols-4">
+      <div className="mt-3.5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-lab-hairline bg-lab-hairline sm:grid-cols-4">
         <Kpi label="图鉴" value={`${palTable.pals.length} 只`} />
         <Kpi label="词条" value={`${palTable.passives.length} 条`} />
         <Kpi label="数据" value={DATA_VERSION.game} />
         <Kpi label="当前" value={focusId ? (palTable.byId.get(focusId)?.name ?? "未选") : "未选"} />
       </div>
-      <div className="mt-4">
+      <div className="mt-10">
         <FilterDeck>
           <label className="block text-[11px] tracking-[0.18em] text-lab-ink-subtle">
             检索
@@ -123,7 +123,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
                   <button
                     type="button"
                     onClick={() => openPal(pal.id, "dex")}
-                    className="flex min-h-11 w-full items-center gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
+                    className="flex min-h-11 w-full items-center gap-1.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
                   >
                     <PalPortrait id={pal.id} name={pal.name} size={40} />
                     <span className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         </ChipTrack>
       </div>
 
-      <div className={dexOpen ? "mt-4 lg:mt-8" : "mt-8"} role="tabpanel">
+      <div className="mt-10" role="tabpanel">
         {tab === "dex" ? (
           <DexView
             focusId={focusId}

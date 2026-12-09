@@ -131,7 +131,7 @@ export function DexView({
             在图鉴里找
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="中文、英文或编号" className={`${fieldClass} mt-2`} />
           </label>
-          <div className="mt-4 grid gap-4">
+          <div className="mt-3.5 grid gap-3.5">
             <FilterGroup label="属性" slide watch={element}>
               <Chip pressed={element === ""} onClick={() => setElement("")}>
                 全部
@@ -222,7 +222,7 @@ export function DexView({
                       focusId === pal.id ? rowSelectedClass : ""
                     }`}
                   >
-                    <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex min-w-0 items-center gap-1.5">
                       <span data-shared-avatar={pal.id} className="inline-flex">
                         <PalPortrait id={pal.id} name={pal.name} size={40} />
                       </span>
@@ -292,7 +292,7 @@ function DexDetail({
       <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted lg:hidden">
         ← 返回列表
       </button>
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-1.5">
         <span data-shared-avatar={pal.id} className="inline-flex">
           <PalPortrait id={pal.id} name={pal.name} size={80} />
         </span>
@@ -305,7 +305,7 @@ function DexDetail({
           </p>
         </div>
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+      <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <Stat label="阶级" value={String(pal.rank)} />
         <Stat label="配种" value={pal.pool ? "普通池能出" : "只能特殊或同种"} />
         <Stat label="雄性" value={`${pal.male}%`} />
@@ -315,18 +315,18 @@ function DexDetail({
         <Stat label="食量" value={String(pal.food)} />
         <Stat label="饱食上限" value={String(pal.stomach)} />
       </dl>
-      <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">种族值 · 50 级满个体、无词条</h3>
-      <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <h3 className="mt-10 text-[11px] tracking-[0.18em] text-lab-primary">种族值 · 50 级满个体、无词条</h3>
+      <dl className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
         <Stat label="生命" value={`${pal.hp} → ${perfect.hp.toLocaleString("zh-CN")}`} />
         <Stat label="攻击" value={`${pal.shot} → ${perfect.attack.toLocaleString("zh-CN")}`} />
         <Stat label="近战" value={`${pal.melee} → ${perfect.melee.toLocaleString("zh-CN")}`} />
         <Stat label="防御" value={`${pal.defense} → ${perfect.defense.toLocaleString("zh-CN")}`} />
       </dl>
-      <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">工作适性</h3>
+      <h3 className="mt-10 text-[11px] tracking-[0.18em] text-lab-primary">工作适性</h3>
       {works.length === 0 ? (
         <p className="mt-2 text-sm text-lab-ink-subtle">没有工作适性。</p>
       ) : (
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <ul className="mt-3.5 flex flex-wrap gap-2">
           {works.map((job) => (
             <li key={job.id} className="inline-flex items-center gap-1.5 rounded-full border border-lab-hairline px-3 py-2 text-sm text-lab-ink">
               <img src={WORK_ICON[job.id]} alt="" width={16} height={16} className="size-4" />
@@ -335,15 +335,15 @@ function DexDetail({
           ))}
         </ul>
       )}
-      <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">天生词条</h3>
+      <h3 className="mt-10 text-[11px] tracking-[0.18em] text-lab-primary">天生词条</h3>
       <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">{innateLine(pal.id)}</p>
-      <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">伙伴技能</h3>
+      <h3 className="mt-10 text-[11px] tracking-[0.18em] text-lab-primary">伙伴技能</h3>
       <PartnerBlock id={pal.id} />
-      <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">主动技能</h3>
+      <h3 className="mt-10 text-[11px] tracking-[0.18em] text-lab-primary">主动技能</h3>
       {pal.skills.length === 0 ? (
         <p className="mt-2 text-sm text-lab-ink-subtle">暂时没有主动技能。</p>
       ) : (
-        <ul className="mt-2 border-t border-lab-hairline">
+        <ul className="mt-3.5 border-t border-lab-hairline">
           {pal.skills.map((skill) => (
             <li key={`${skill.level}-${skill.name}`} className="flex min-h-11 items-center justify-between gap-3 border-b border-lab-hairline text-sm">
               <span className="text-lab-ink">
@@ -356,9 +356,9 @@ function DexDetail({
           ))}
         </ul>
       )}
-      <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">掉落</h3>
+      <h3 className="mt-10 text-[11px] tracking-[0.18em] text-lab-primary">掉落</h3>
       <DropBlock id={pal.id} />
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="mt-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <button type="button" className={`${actionClass.primary} w-full sm:w-auto`} onClick={() => onCompare(pal.id)}>
           加入对比
         </button>
@@ -393,7 +393,7 @@ function PartnerBlock({ id }: { id: string }) {
 function DropBlock({ id }: { id: string }) {
   const drops = palDrops(id);
   return (
-    <div className="mt-2 grid gap-4">
+    <div className="mt-3.5 grid gap-3.5">
       <DropGroup title="普通掉落" items={drops.normal} />
       <DropGroup title="头目掉落" items={drops.alpha} />
     </div>
@@ -405,7 +405,7 @@ function DropGroup({ title, items }: { title: string; items: DropLine[] }) {
   return (
     <div>
       <h4 className="text-sm text-lab-ink">{title}</h4>
-      <ul className="mt-2 grid grid-cols-[2rem_max-content_3.5rem_4.5rem] justify-start gap-x-3 border-t border-lab-hairline">
+      <ul className="mt-3.5 grid grid-cols-[2rem_max-content_3.5rem_4.5rem] justify-start gap-x-1.5 border-t border-lab-hairline">
         {items.map((item) => (
           <li key={`${title}-${item.item}-${item.icon}`} className="col-span-4 grid min-h-11 grid-cols-subgrid items-center border-b border-lab-hairline text-sm">
             <img src={dropIconSrc(item.icon)} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" />
@@ -460,7 +460,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-[11px] tracking-[0.18em] text-lab-primary">{label}</dt>
-      <dd className="mt-1 text-lab-ink">{value}</dd>
+      <dd className="mt-1.5 text-lab-ink">{value}</dd>
     </div>
   );
 }

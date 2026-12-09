@@ -26,14 +26,14 @@ export function CompareView({ ids, onRemove }: { ids: string[]; onRemove: (id: s
         <p className="max-w-xl text-sm leading-relaxed text-lab-ink-subtle">
         同一种数字里更有用的一格用强调色。阶级越低越稀有，食量越低越省，所以这两行标的是更小的数。
       </p>
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-3.5 overflow-x-auto">
         <table className="w-full min-w-[36rem] border-t border-lab-hairline text-left text-sm">
           <thead>
             <tr className="border-b border-lab-hairline">
               <th className="sticky left-0 bg-lab-canvas py-3 pr-3 font-normal text-lab-ink-subtle">项目</th>
               {pals.map((pal) => (
                 <th key={pal.id} className="min-w-36 py-3 pr-3 font-medium text-lab-ink">
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-1.5">
                     <PalPortrait id={pal.id} name={pal.name} size={40} />
                     <span>{palLabel(pal)}</span>
                   </span>
