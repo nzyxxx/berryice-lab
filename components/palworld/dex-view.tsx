@@ -9,9 +9,9 @@ import { WORK_ICON } from "@/lib/palworld/work";
 import { sizeLabel, travelLabel } from "@/lib/palworld/text";
 import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ListFrame, PalPortrait, ResultMeter, WorkMarks, actionClass, belowToolTabsTopLgClass, elementLine, rowPressClass, rowSelectedClass } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ListFrame, PalPortrait, ResultMeter, WorkMarks, actionClass, elementLine, rowPressClass, rowSelectedClass } from "./present";
 
 const ELEMENTS = ["Normal", "Fire", "Water", "Leaf", "Electricity", "Ice", "Earth", "Dark", "Dragon"] as const;
 
@@ -47,44 +47,81 @@ export function DexView({
   const listRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   const listScroll = useRef(0);
-  const pageScroll = useRef(0);
   const [move, setMove] = useState<SharedMove | null>(null);
 
   useLayoutEffect(() => {
     if (!move) return;
+    const panel = document.querySelector<HTMLElement>('[role="tabpanel"]');
     if (move.dir === "open") {
       window.scrollTo(0, 0);
+      if (panel) panel.scrollTop = 0;
     } else {
-      window.scrollTo(0, pageScroll.current);
-      const ul = listRef.current?.querySelector("ul");
-      if (ul) ul.scrollTop = listScroll.current;
+      pinSharedRow(listRef.current, move.id, listScroll.current);
     }
     const scope = move.dir === "open" ? detailRef.current : listRef.current;
+    const host = move.dir === "open" ? detailRef.current : document.body;
     const avatar = scope?.querySelector<HTMLElement>(`[data-shared-avatar="${CSS.escape(move.id)}"]`);
     const name = scope?.querySelector<HTMLElement>(`[data-shared-name="${CSS.escape(move.id)}"]`);
-    if (!avatar || !name) {
+    if (!avatar || !name || !host) {
       setMove(null);
       return;
     }
-    const releaseAvatar = invertShared(avatar, move.avatar);
-    const releaseName = invertShared(name, move.name);
-    let frame = 0;
-    frame = requestAnimationFrame(() => {
-      releaseAvatar();
-      releaseName();
-    });
-    const finish = (event: TransitionEvent) => {
-      if (event.propertyName !== "transform") return;
-      clearShared(avatar);
-      clearShared(name);
+    const panelShift = (panel?.scrollTop ?? 0) - move.panelScroll;
+    const shift = window.scrollY - move.scrollY + panelShift;
+    const fromAvatar = { ...move.avatar, y: move.avatar.y - shift };
+    const fromName = { ...move.name, y: move.name.y - shift };
+    if (move.dir === "open") {
+      avatar.style.visibility = "hidden";
+      name.style.visibility = "hidden";
+    }
+    const flyers = [
+      flyShared(host, avatar, fromAvatar, boxOf(avatar)),
+      flyShared(host, name, fromName, boxOf(name)),
+    ];
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      avatar.style.visibility = "";
+      name.style.visibility = "";
+      flyers.forEach((node) => node.remove());
       setMove(null);
     };
-    avatar.addEventListener("transitionend", finish);
+    const timer = window.setTimeout(finish, 420);
+    flyers.forEach((node) => node.addEventListener("transitionend", finish));
     return () => {
-      cancelAnimationFrame(frame);
-      avatar.removeEventListener("transitionend", finish);
+      window.clearTimeout(timer);
+      flyers.forEach((node) => node.removeEventListener("transitionend", finish));
     };
   }, [move]);
+
+  useEffect(() => {
+    const scroller = detailRef.current;
+    if (!scroller) return;
+    let lock = false;
+    const align = () => {
+      if (lock) return;
+      const origin = scroller.getBoundingClientRect().top;
+      const blocks = [...scroller.querySelectorAll("h2, h3")];
+      let best: Element | null = null;
+      let dist = 48;
+      for (const block of blocks) {
+        const d = Math.abs(block.getBoundingClientRect().top - origin);
+        if (d < dist) {
+          dist = d;
+          best = block;
+        }
+      }
+      if (!best) return;
+      const delta = best.getBoundingClientRect().top - origin;
+      if (Math.abs(delta) <= 1) return;
+      lock = true;
+      scroller.scrollTop += delta;
+      lock = false;
+    };
+    scroller.addEventListener("scroll", align, { passive: true });
+    return () => scroller.removeEventListener("scroll", align);
+  }, [focusId]);
 
   function openFromRow(id: string, row: HTMLElement) {
     const mobile = window.matchMedia("(max-width: 1023px)").matches;
@@ -97,12 +134,18 @@ export function DexView({
     const name = row.querySelector<HTMLElement>("[data-shared-name]");
     const ul = row.closest("ul");
     if (ul) listScroll.current = ul.scrollTop;
-    pageScroll.current = window.scrollY;
     if (!avatar || !name) {
       onFocus(id);
       return;
     }
-    setMove({ id, dir: "open", avatar: boxOf(avatar), name: boxOf(name) });
+    setMove({
+      id,
+      dir: "open",
+      avatar: boxOf(avatar),
+      name: boxOf(name),
+      scrollY: window.scrollY,
+      panelScroll: document.querySelector<HTMLElement>('[role="tabpanel"]')?.scrollTop ?? 0,
+    });
     onFocus(id);
   }
 
@@ -119,7 +162,14 @@ export function DexView({
       onFocus("");
       return;
     }
-    setMove({ id: selected.id, dir: "close", avatar: boxOf(avatar), name: boxOf(name) });
+    setMove({
+      id: selected.id,
+      dir: "close",
+      avatar: boxOf(avatar),
+      name: boxOf(name),
+      scrollY: window.scrollY,
+      panelScroll: document.querySelector<HTMLElement>('[role="tabpanel"]')?.scrollTop ?? 0,
+    });
     onFocus("");
   }
 
@@ -132,7 +182,7 @@ export function DexView({
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="中文、英文或编号" className={`${fieldClass} mt-2`} />
           </label>
           <div className="mt-3.5 grid gap-3.5">
-            <FilterGroup label="属性" slide watch={element}>
+            <FilterGroup label="属性" slide watch={element} chipsClassName="grid grid-cols-5 gap-1.5 [&_button]:w-full [&_button]:min-w-0 [&_button]:px-1">
               <Chip pressed={element === ""} onClick={() => setElement("")}>
                 全部
               </Chip>
@@ -247,7 +297,7 @@ export function DexView({
           </ListFrame>
         )}
       </div>
-      <div ref={detailRef} className={`${selected ? "" : "hidden lg:block"} lg:sticky lg:z-10 lg:min-h-0 lg:self-start lg:overflow-y-auto ${belowToolTabsTopLgClass}`}>
+      <div ref={detailRef} className={`${selected ? "" : "hidden lg:block"} snap-y snap-proximity lg:sticky lg:top-0 lg:z-10 lg:h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] lg:max-h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] lg:self-start lg:overflow-y-auto`}>
         {selected ? (
           <DexDetail
             pal={selected}
@@ -288,10 +338,11 @@ function DexDetail({
   };
   const works = WORK_JOBS.filter((job) => (pal.work[job.id] ?? 0) > 0);
   return (
+    <>
+    <button type="button" onClick={onBack} className="relative z-40 inline-flex min-h-11 items-center text-sm text-lab-ink-muted lg:hidden">
+      ← 返回列表
+    </button>
     <DetailPanel>
-      <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted lg:hidden">
-        ← 返回列表
-      </button>
       <div className="flex items-start gap-1.5">
         <span data-shared-avatar={pal.id} className="inline-flex">
           <PalPortrait id={pal.id} name={pal.name} size={80} />
@@ -373,6 +424,7 @@ function DexDetail({
         </button>
       </div>
     </DetailPanel>
+    </>
   );
 }
 
@@ -426,6 +478,8 @@ type SharedMove = {
   dir: "open" | "close";
   avatar: SharedBox;
   name: SharedBox;
+  scrollY: number;
+  panelScroll: number;
 };
 
 function boxOf(el: HTMLElement): SharedBox {
@@ -433,27 +487,42 @@ function boxOf(el: HTMLElement): SharedBox {
   return { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
 }
 
-function invertShared(el: HTMLElement, from: SharedBox) {
-  const to = el.getBoundingClientRect();
-  const sx = to.width === 0 ? 1 : from.w / to.width;
-  const sy = to.height === 0 ? 1 : from.h / to.height;
-  el.style.transformOrigin = "0 0";
-  el.style.transition = "none";
-  el.style.position = "relative";
-  el.style.zIndex = "20";
-  el.style.transform = `translate(${from.x - to.left}px, ${from.y - to.top}px) scale(${sx}, ${sy})`;
-  return () => {
-    el.style.transition = "transform 250ms cubic-bezier(.16, 1, .3, 1)";
-    el.style.transform = "none";
-  };
+function pinSharedRow(list: HTMLElement | null, id: string, scrollTop: number) {
+  const ul = list?.querySelector("ul");
+  if (ul) ul.scrollTop = scrollTop;
+  const avatar = list?.querySelector<HTMLElement>(`[data-shared-avatar="${CSS.escape(id)}"]`);
+  const row = avatar?.closest("li");
+  if (!row) return;
+  const tabs = document.querySelector<HTMLElement>('[aria-label="帕鲁工具"]');
+  const panel = document.querySelector<HTMLElement>('[role="tabpanel"]');
+  const limit = (tabs?.getBoundingClientRect().bottom ?? 0) + 8;
+  const delta = row.getBoundingClientRect().top - limit;
+  if (panel && Math.abs(delta) > 1) panel.scrollTop += delta;
 }
 
-function clearShared(el: HTMLElement) {
-  el.style.transform = "";
-  el.style.transition = "";
-  el.style.transformOrigin = "";
-  el.style.position = "";
-  el.style.zIndex = "";
+function flyShared(root: HTMLElement, source: HTMLElement, from: SharedBox, to: SharedBox) {
+  const fly = source.cloneNode(true) as HTMLElement;
+  fly.removeAttribute("data-shared-avatar");
+  fly.removeAttribute("data-shared-name");
+  fly.style.position = "fixed";
+  fly.style.left = `${from.x}px`;
+  fly.style.top = `${from.y}px`;
+  fly.style.width = `${from.w}px`;
+  fly.style.height = `${from.h}px`;
+  fly.style.margin = "0";
+  fly.style.zIndex = "20";
+  fly.style.pointerEvents = "none";
+  fly.style.visibility = "visible";
+  fly.style.transformOrigin = "0 0";
+  fly.style.transition = "none";
+  root.appendChild(fly);
+  const sx = from.w === 0 ? 1 : to.w / from.w;
+  const sy = from.h === 0 ? 1 : to.h / from.h;
+  requestAnimationFrame(() => {
+    fly.style.transition = "transform 250ms cubic-bezier(.16, 1, .3, 1)";
+    fly.style.transform = `translate(${to.x - from.x}px, ${to.y - from.y}px) scale(${sx}, ${sy})`;
+  });
+  return fly;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

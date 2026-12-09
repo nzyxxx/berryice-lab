@@ -18,7 +18,7 @@ const actionFocus =
 /** 同级操作：一个实心主按钮，其余同一描边胶囊。按下走 pal-press，不再用 0.98。 */
 export const actionClass = {
   primary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-lab-ink px-4 text-sm font-medium text-lab-canvas hover:bg-lab-ink/88 active:bg-[color-mix(in_srgb,var(--lab-ink)_82%,black)] dark:active:bg-[color-mix(in_srgb,var(--lab-ink)_24%,var(--lab-surface-1))] ${pressEase} ${actionFocus}`,
-  secondary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-lab-hairline bg-transparent px-4 text-sm font-medium text-lab-ink hover:border-lab-ink/30 hover:bg-lab-surface-2 active:bg-lab-surface-3 ${pressEase} ${actionFocus}`,
+  secondary: `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-lab-hairline-strong bg-transparent px-4 text-sm font-medium text-lab-ink hover:border-lab-ink/40 hover:bg-lab-surface-2 active:bg-lab-surface-3 ${pressEase} ${actionFocus}`,
 } as const;
 
 /** 按下 0.96，松手先到 1.01 再回到 1。减少动效时不缩放。 */
@@ -189,19 +189,25 @@ export function Chip({
       aria-pressed={pressed}
       onClick={onClick}
       className={`relative z-[1] inline-flex min-h-11 items-center overflow-hidden rounded-full text-sm focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
-        compact ? "w-full min-w-0 justify-center px-1 text-[11px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
+        compact ? "w-full min-w-0 justify-center whitespace-nowrap px-0.5 text-[13px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
       } ${fill}`}
     >
       <span
         aria-hidden
         className={`grid shrink-0 place-items-center overflow-hidden transition-[opacity,transform,scale,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-none ${
-          pressed ? "mr-1 w-2 scale-100 opacity-100 blur-none sm:mr-2 sm:w-3.5" : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
+          compact
+            ? pressed
+              ? "mr-0 w-0 scale-75 opacity-0 blur-[2px] sm:mr-2 sm:w-3.5 sm:scale-100 sm:opacity-100 sm:blur-none"
+              : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
+            : pressed
+              ? "mr-2 w-3.5 scale-100 opacity-100 blur-none"
+              : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
         }`}
       >
-        <Check className="size-2 sm:size-3.5" strokeWidth={2.5} />
+        <Check className={compact ? "hidden size-3.5 sm:block" : "size-3.5"} strokeWidth={2.5} />
       </span>
       {icon ? <span className="mr-2 inline-flex size-4 shrink-0 items-center justify-center">{icon}</span> : null}
-      <span className={compact ? "whitespace-nowrap" : "min-w-0 truncate"}>{children}</span>
+      <span className={compact ? "whitespace-nowrap" : "min-w-0"}>{children}</span>
     </button>
   );
 }
@@ -215,7 +221,14 @@ export const toolTabsTopClass = "top-[var(--lab-header-bottom)] h-[var(--pal-too
 export const belowToolTabsTopClass = "top-[calc(var(--lab-header-bottom)+var(--pal-tool-tabs))]";
 
 export const belowToolTabsTopLgClass =
-  "lg:top-[calc(var(--lab-header-bottom)+var(--pal-tool-tabs))] lg:max-h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs)-1rem)]";
+  "lg:top-[calc(var(--lab-header-bottom)+var(--pal-tool-tabs))] lg:h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] lg:max-h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))]";
+
+export const belowToolTabsBoxClass = "sticky overflow-y-auto overscroll-y-contain";
+
+export const belowToolTabsBoxStyle = {
+  top: "calc(var(--lab-header-bottom) + var(--pal-tool-tabs))",
+  height: "calc(100dvh - var(--lab-header-bottom) - var(--pal-tool-tabs))",
+} as const;
 
 export function FilterDeck({ children }: { children: ReactNode }) {
   return (
@@ -229,37 +242,71 @@ export function FilterGroup({
   label,
   slide,
   watch = "",
+  chipsClassName = "flex flex-wrap gap-2",
   children,
 }: {
   label: string;
   slide?: boolean;
   watch?: string;
+  chipsClassName?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 scroll-mt-[calc(var(--lab-header-bottom)+var(--pal-tool-tabs))]">
       <p className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</p>
       {slide ? (
-        <ChipTrack watch={watch} className="mt-2 flex flex-wrap gap-2">
+        <ChipTrack watch={watch} className={`mt-2 ${chipsClassName}`}>
           {children}
         </ChipTrack>
       ) : (
-        <div className="mt-2 flex flex-wrap gap-2">{children}</div>
+        <div className={`mt-2 ${chipsClassName}`}>{children}</div>
       )}
     </div>
   );
 }
 
-/** 列名固定在滚动区外面。行在自己的滚动盒里走，不会从列名分割线下面穿过去。 */
+/** 列名在滚动盒外面。滚动时把 scrollTop 收到整行上，避免列名下沿切到半行。 */
 export function ListFrame({ columns, header, children }: { columns: string; header: ReactNode; children: ReactNode }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = listRef.current;
+    if (!ul) return;
+    let lock = false;
+    const align = () => {
+      if (lock) return;
+      const rows = [...ul.children] as HTMLElement[];
+      if (!rows.length) return;
+      const top = ul.scrollTop;
+      const origin = ul.getBoundingClientRect().top;
+      let nearest = top;
+      let dist = Number.POSITIVE_INFINITY;
+      for (const row of rows) {
+        const delta = row.getBoundingClientRect().top - origin;
+        const candidate = top + delta;
+        const d = Math.abs(delta);
+        if (d < dist) {
+          dist = d;
+          nearest = candidate;
+        }
+      }
+      if (Math.abs(top - nearest) <= 1) return;
+      lock = true;
+      ul.scrollTop = nearest;
+      lock = false;
+    };
+    ul.addEventListener("scroll", align, { passive: true });
+    return () => ul.removeEventListener("scroll", align);
+  }, []);
   return (
     <>
       <div className="h-10" aria-hidden />
       <div
-        className={`sticky z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas ${belowToolTabsTopClass}`}
+        className="sticky top-0 z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas"
       >
         <div className={`grid shrink-0 gap-3 border-b border-lab-hairline px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${columns}`}>{header}</div>
-        <ul className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain [&>li]:snap-start">{children}</ul>
+        <ul ref={listRef} className="relative min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain [&>li]:snap-start">
+          {children}
+        </ul>
       </div>
     </>
   );

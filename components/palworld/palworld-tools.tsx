@@ -12,7 +12,7 @@ import { BuildView } from "./build-view";
 import { CompareView } from "./compare-view";
 import { DexView } from "./dex-view";
 import { PassiveView } from "./passive-view";
-import { Chip, ChipTrack, FilterDeck, PalPortrait, WorkMarks, elementLine, installPalPress, toolTabsTopClass } from "./present";
+import { Chip, ChipTrack, FilterDeck, PalPortrait, WorkMarks, belowToolTabsBoxClass, belowToolTabsBoxStyle, elementLine, installPalPress, toolTabsTopClass } from "./present";
 
 const TABS = [
   { id: "dex", label: "图鉴" },
@@ -95,7 +95,12 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
     <>
       <div className={dexOpen ? "max-lg:hidden" : ""}>
       <p className="text-[11px] tracking-[0.18em] text-lab-primary">工具 / 幻兽帕鲁</p>
-      <h1 className="mt-2 text-display-section text-balance tracking-tight">先查到那一只</h1>
+      <h1
+        className="mt-2 scroll-mt-[var(--lab-header-bottom)] text-display-section text-balance tracking-tight"
+        style={{ textBoxTrim: "none" }}
+      >
+        先查到那一只
+      </h1>
       <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
         图鉴用来核对种族、工作和配种阶级。确认要留，再去对比、配种、构筑或据点。
       </p>
@@ -105,7 +110,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         <Kpi label="数据" value={DATA_VERSION.game} />
         <Kpi label="当前" value={focusId ? (palTable.byId.get(focusId)?.name ?? "未选") : "未选"} />
       </div>
-      <div className="mt-10">
+      <div className={tab === "dex" ? "hidden" : "mt-10"}>
         <FilterDeck>
           <label className="block text-[11px] tracking-[0.18em] text-lab-ink-subtle">
             检索
@@ -154,7 +159,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         </ChipTrack>
       </div>
 
-      <div className="mt-10" role="tabpanel">
+      <div className={`mt-4 ${belowToolTabsBoxClass}`} style={belowToolTabsBoxStyle} role="tabpanel">
         {tab === "dex" ? (
           <DexView
             focusId={focusId}
