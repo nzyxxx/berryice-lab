@@ -142,7 +142,7 @@ export function PalField({
                     <span className="min-w-0">
                     <span className="block truncate text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
                     <span className="block truncate text-xs text-lab-ink-subtle">
-                      {pal.nameEn} · {pal.elements.map(elementLabel).join(" / ") || "属性未收录"}
+                      {pal.nameEn} · {pal.elements.map(elementLabel).join(" / ") || "暂无"}
                     </span>
                     </span>
                   </span>

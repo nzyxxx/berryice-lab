@@ -30,6 +30,15 @@ export function partnerCopy(id: string): { title: string; desc: string } | null 
   return partnerZh[id] ?? null;
 }
 
+export function partnerLine(id: string): string {
+  const copy = partnerCopy(id);
+  if (!copy) return "暂无";
+  const title = copy.title.trim();
+  if (title !== "" && title !== "-") return title;
+  const desc = copy.desc.trim();
+  return desc || "暂无";
+}
+
 export function palDrops(id: string): PalDrops {
   return drops[id] ?? emptyDrops;
 }

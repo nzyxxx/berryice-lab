@@ -231,7 +231,7 @@ function DexDetail({
       </dl>
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">工作适性</h3>
       {works.length === 0 ? (
-        <p className="mt-2 text-sm text-lab-ink-subtle">这张表里没有工作适性。</p>
+        <p className="mt-2 text-sm text-lab-ink-subtle">没有工作适性。</p>
       ) : (
         <ul className="mt-2 flex flex-wrap gap-2">
           {works.map((job) => (
@@ -248,7 +248,7 @@ function DexDetail({
       <PartnerBlock id={pal.id} />
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">主动技能</h3>
       {pal.skills.length === 0 ? (
-        <p className="mt-2 text-sm text-lab-ink-subtle">没有主动技能记录。</p>
+        <p className="mt-2 text-sm text-lab-ink-subtle">暂时没有主动技能。</p>
       ) : (
         <ul className="mt-2 border-t border-lab-hairline">
           {pal.skills.map((skill) => (

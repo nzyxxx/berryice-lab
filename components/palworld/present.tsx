@@ -100,7 +100,7 @@ export function DetailPanel({ children }: { children: ReactNode }) {
 }
 
 export function elementLine(pal: PalRecord): string {
-  if (pal.elements.length === 0) return "属性未收录";
+  if (pal.elements.length === 0) return "暂无";
   return pal.elements.map(elementLabel).join(" / ");
 }
 
