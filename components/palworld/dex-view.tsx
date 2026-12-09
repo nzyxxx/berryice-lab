@@ -489,34 +489,51 @@ function pinSharedRow(list: HTMLElement | null, id: string, scrollTop: number) {
   if (panel && Math.abs(delta) > 1) panel.scrollTop += delta;
 }
 
+function fixedOrigin(root: HTMLElement) {
+  const probe = document.createElement("div");
+  probe.style.position = "fixed";
+  probe.style.left = "0";
+  probe.style.top = "0";
+  probe.style.width = "0";
+  probe.style.height = "0";
+  probe.style.pointerEvents = "none";
+  root.appendChild(probe);
+  const rect = probe.getBoundingClientRect();
+  probe.remove();
+  return { x: rect.left, y: rect.top };
+}
+
 function flyAvatar(root: HTMLElement, img: HTMLImageElement, from: SharedBox, to: SharedBox) {
+  const origin = fixedOrigin(root);
+  const toL = to.x - origin.x;
+  const toT = to.y - origin.y;
+  const fromCx = from.x - origin.x + from.w / 2;
+  const fromCy = from.y - origin.y + from.h / 2;
+  const toCx = toL + to.w / 2;
+  const toCy = toT + to.h / 2;
   const fly = document.createElement("img");
   fly.src = img.currentSrc || img.src;
   fly.alt = "";
-  fly.width = Math.round(from.w);
-  fly.height = Math.round(from.h);
+  fly.width = Math.round(to.w);
+  fly.height = Math.round(to.h);
   fly.style.position = "fixed";
-  fly.style.left = `${from.x}px`;
-  fly.style.top = `${from.y}px`;
-  fly.style.width = `${from.w}px`;
-  fly.style.height = `${from.h}px`;
+  fly.style.left = `${toL}px`;
+  fly.style.top = `${toT}px`;
+  fly.style.width = `${to.w}px`;
+  fly.style.height = `${to.h}px`;
   fly.style.objectFit = "cover";
-  fly.style.borderRadius = "8px";
+  fly.style.borderRadius = `${to.w * 0.2}px`;
   fly.style.margin = "0";
   fly.style.zIndex = "10";
   fly.style.pointerEvents = "none";
   fly.style.transformOrigin = "center center";
-  fly.style.transform = "translate(0px, 0px) scale(1)";
   fly.style.transition = "none";
+  const startScale = to.w === 0 ? 1 : from.w / to.w;
+  fly.style.transform = `translate(${fromCx - toCx}px, ${fromCy - toCy}px) scale(${startScale})`;
   root.appendChild(fly);
-  const scale = from.w === 0 ? 1 : to.w / from.w;
-  const fromCx = from.x + from.w / 2;
-  const fromCy = from.y + from.h / 2;
-  const toCx = to.x + to.w / 2;
-  const toCy = to.y + to.h / 2;
   requestAnimationFrame(() => {
     fly.style.transition = "transform 250ms cubic-bezier(.16, 1, .3, 1)";
-    fly.style.transform = `translate(${toCx - fromCx}px, ${toCy - fromCy}px) scale(${scale})`;
+    fly.style.transform = "translate(0px, 0px) scale(1)";
   });
   return fly;
 }
