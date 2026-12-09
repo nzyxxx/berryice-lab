@@ -66,8 +66,9 @@ export function DexView({
       setMove(null);
       return;
     }
-    const fromAvatar = move.avatar;
-    const fromName = move.name;
+    const shift = move.dir === "close" ? tabsBottom() - move.anchorY : 0;
+    const fromAvatar = { ...move.avatar, y: move.avatar.y + shift };
+    const fromName = { ...move.name, y: move.name.y + shift };
     if (move.dir === "open") {
       avatar.style.visibility = "hidden";
       name.style.visibility = "hidden";
@@ -141,6 +142,7 @@ export function DexView({
       dir: "open",
       avatar: boxOf(avatar),
       name: boxOf(name),
+      anchorY: tabsBottom(),
     });
     onFocus(id);
   }
@@ -163,6 +165,7 @@ export function DexView({
       dir: "close",
       avatar: boxOf(avatar),
       name: boxOf(name),
+      anchorY: tabsBottom(),
     });
     onFocus("");
   }
@@ -472,7 +475,12 @@ type SharedMove = {
   dir: "open" | "close";
   avatar: SharedBox;
   name: SharedBox;
+  anchorY: number;
 };
+
+function tabsBottom() {
+  return document.querySelector<HTMLElement>('[aria-label="帕鲁工具"]')?.getBoundingClientRect().bottom ?? 0;
+}
 
 function boxOf(el: HTMLElement): SharedBox {
   const rect = el.getBoundingClientRect();

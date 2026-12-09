@@ -27,8 +27,8 @@ function first(value: string | string[] | undefined): string {
 export default async function PalworldToolsPage({ searchParams }: PageProps) {
   const raw = await searchParams;
   return (
-    <PageShell backHref="/games/palworld" backLabel="幻兽帕鲁">
-      <PageContainer className="pb-8 sm:pb-32">
+    <PageShell backHref="/games/palworld" backLabel="幻兽帕鲁" hideFooter>
+      <PageContainer className="pb-0">
         <PalworldTools
           initial={{
             tab: first(raw.tab),

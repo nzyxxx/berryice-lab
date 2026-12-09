@@ -12,13 +12,15 @@ export function PageShell({
   children,
   backHref,
   backLabel = "返回",
+  hideFooter = false,
 }: {
   children: ReactNode;
   backHref?: string;
   backLabel?: string;
+  hideFooter?: boolean;
 }) {
   return (
-    <SiteShell>
+    <SiteShell hideFooter={hideFooter}>
       <SiteHeader />
       {backHref && backHref !== "/" ? (
         <div className="mx-auto w-full max-w-6xl px-6 pt-6">

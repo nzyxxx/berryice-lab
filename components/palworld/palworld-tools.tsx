@@ -1,6 +1,7 @@
 "use client";
 
 import { fieldClass } from "@/components/lab/control";
+import { SiteFooter } from "@/components/lab/site-footer";
 import { glassSurfaceClass } from "@/components/uiverse/glass-surface";
 import { browsePals } from "@/lib/palworld/search";
 import { DATA_VERSION, palLabel, palTable } from "@/lib/palworld/table";
@@ -223,26 +224,29 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
           />
         ) : null}
         {tab === "base" ? <BaseView focusId={focusId} onFocus={setFocusId} /> : null}
+        <details className="mt-10 border-t border-lab-hairline pt-6 text-sm leading-relaxed text-lab-ink-subtle">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-lab-ink-muted">数据从哪来，缺了什么</summary>
+          <div className="mt-2 grid max-w-xl gap-3">
+            <p>
+              帕鲁、特殊组合、词条、伙伴技能和主动技能来自 PalSphere 对 Palworld {DATA_VERSION.game} 客户端表的整理，提取于 {DATA_VERSION.extractedAt}。中文帕鲁名和词条名按内部 id 对照游戏简体字符串。作业速度表来自 2026-09-25 的 BP_PalGameSetting。中文技能名、伙伴技能、掉落和帕鲁图标来自 paldb.cc 的简体中文页。
+            </p>
+            <p>没有词条互斥表。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条来自 paldb.cc 的简体中文页。</p>
+          </div>
+        </details>
+        <SiteFooter className="mx-0 mt-10 max-w-none px-0" />
+        <button
+          type="button"
+          onClick={() => {
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const behavior = reduce ? "auto" : "smooth";
+            window.scrollTo({ top: 0, behavior });
+            document.querySelector<HTMLElement>('[role="tabpanel"]')?.scrollTo({ top: 0, behavior });
+          }}
+          className="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-2xl border border-lab-hairline text-sm text-lab-ink sm:hidden"
+        >
+          回到顶部
+        </button>
       </div>
-      <details className="mt-12 border-t border-lab-hairline pt-6 text-sm leading-relaxed text-lab-ink-subtle">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-lab-ink-muted">数据从哪来，缺了什么</summary>
-        <div className="mt-3 grid max-w-xl gap-3">
-          <p>
-            帕鲁、特殊组合、词条、伙伴技能和主动技能来自 PalSphere 对 Palworld {DATA_VERSION.game} 客户端表的整理，提取于 {DATA_VERSION.extractedAt}。中文帕鲁名和词条名按内部 id 对照游戏简体字符串。作业速度表来自 2026-09-25 的 BP_PalGameSetting。中文技能名、伙伴技能、掉落和帕鲁图标来自 paldb.cc 的简体中文页。
-          </p>
-          <p>没有词条互斥表。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条来自 paldb.cc 的简体中文页。</p>
-        </div>
-      </details>
-      <button
-        type="button"
-        onClick={() => {
-          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-        }}
-        className="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-2xl border border-lab-hairline text-sm text-lab-ink sm:hidden"
-      >
-        回到顶部
-      </button>
     </>
   );
 }
