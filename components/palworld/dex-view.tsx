@@ -3,13 +3,15 @@
 import { controlClass, fieldClass } from "@/components/lab/control";
 import { browsePals } from "@/lib/palworld/search";
 import { combatStat } from "@/lib/palworld/stats";
+import { dropIconSrc, palDrops, partnerCopy, skillLabel, type DropLine } from "@/lib/palworld/content";
 import { elementLabel, palLabel, palTable } from "@/lib/palworld/table";
+import { WORK_ICON } from "@/lib/palworld/work";
 import { sizeLabel, travelLabel } from "@/lib/palworld/text";
 import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, elementLine, listCardClass, rowPressClass, workBrief } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, PalPortrait, ResultMeter, WorkMarks, elementLine, listCardClass, rowPressClass } from "./present";
 
 const ELEMENTS = ["Normal", "Fire", "Water", "Leaf", "Electricity", "Ice", "Earth", "Dark", "Dragon"] as const;
 
@@ -134,14 +136,20 @@ export function DexView({
                       focusId === pal.id ? "bg-lab-surface-2" : ""
                     }`}
                   >
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
-                      <span className="mt-0.5 block truncate text-xs text-lab-ink-subtle sm:hidden">
-                        {elementLine(pal)} · {workBrief(pal)}
+                    <span className="flex min-w-0 items-center gap-3">
+                      <PalPortrait id={pal.id} name={pal.name} size={40} />
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-lab-ink-subtle sm:hidden">
+                          <span>{elementLine(pal)}</span>
+                          <WorkMarks pal={pal} />
+                        </span>
+                        <span className="mt-0.5 hidden text-xs text-lab-ink-subtle sm:block">{elementLine(pal)}</span>
                       </span>
-                      <span className="mt-0.5 hidden truncate text-xs text-lab-ink-subtle sm:block">{elementLine(pal)}</span>
                     </span>
-                    <span className="hidden truncate text-xs text-lab-ink-muted sm:block">{workBrief(pal)}</span>
+                    <span className="hidden text-xs text-lab-ink-muted sm:block">
+                      <WorkMarks pal={pal} />
+                    </span>
                     <span className="text-right text-sm tabular-nums text-lab-ink">{pal.pool ? pal.rank : "特殊"}</span>
                   </button>
                 </li>
@@ -195,10 +203,15 @@ function DexDetail({
       <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted lg:hidden">
         ← 返回列表
       </button>
-      <h2 className="text-xl font-medium tracking-normal text-lab-ink">{palLabel(pal)}</h2>
-      <p className="mt-2 text-sm text-lab-ink-subtle">
-        {pal.unnamed ? "没有对照到中文名。" : pal.nameEn} · {elementLine(pal)} · {sizeLabel(pal.size)} · 稀有度 {pal.rarity}
-      </p>
+      <div className="flex items-start gap-4">
+        <PalPortrait id={pal.id} name={pal.name} size={80} />
+        <div className="min-w-0">
+          <h2 className="text-xl font-medium tracking-normal text-lab-ink">{palLabel(pal)}</h2>
+          <p className="mt-2 text-sm text-lab-ink-subtle">
+            {pal.nameEn} · {elementLine(pal)} · {sizeLabel(pal.size)} · 稀有度 {pal.rarity}
+          </p>
+        </div>
+      </div>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
         <Stat label="阶级" value={String(pal.rank)} />
         <Stat label="配种" value={pal.pool ? "普通池能出" : "只能特殊或同种"} />
@@ -222,7 +235,8 @@ function DexDetail({
       ) : (
         <ul className="mt-2 flex flex-wrap gap-2">
           {works.map((job) => (
-            <li key={job.id} className="rounded-full border border-lab-hairline px-3 py-2 text-sm text-lab-ink">
+            <li key={job.id} className="inline-flex items-center gap-1.5 rounded-full border border-lab-hairline px-3 py-2 text-sm text-lab-ink">
+              <img src={WORK_ICON[job.id]} alt="" width={16} height={16} className="size-4" />
               {job.label} {pal.work[job.id]}
             </li>
           ))}
@@ -232,12 +246,10 @@ function DexDetail({
       <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">
         {pal.innate.length > 0
           ? pal.innate.map((id) => palTable.passiveById.get(id)?.name ?? id).join("、")
-          : "这只没有写明天生词条。没写不等于游戏里一定没有。"}
+          : "未写明天生词条。"}
       </p>
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">伙伴技能</h3>
-      <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">
-        {pal.partnerTitle || "没有标题"}。{pal.partnerText || "没有说明。"} 技能名和说明是英文客户端原文，这版没有中文对照，不另译。
-      </p>
+      <PartnerBlock id={pal.id} />
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">主动技能</h3>
       {pal.skills.length === 0 ? (
         <p className="mt-2 text-sm text-lab-ink-subtle">没有主动技能记录。</p>
@@ -246,7 +258,7 @@ function DexDetail({
           {pal.skills.map((skill) => (
             <li key={`${skill.level}-${skill.name}`} className="flex min-h-11 items-center justify-between gap-3 border-b border-lab-hairline text-sm">
               <span className="text-lab-ink">
-                Lv.{skill.level} {skill.name}
+                Lv.{skill.level} {skillLabel(skill.name)}
               </span>
               <span className="text-lab-ink-subtle">
                 {elementLabel(skill.element)} · 威力 {skill.power}
@@ -256,9 +268,7 @@ function DexDetail({
         </ul>
       )}
       <h3 className="mt-6 text-[11px] tracking-[0.18em] text-lab-primary">掉落</h3>
-      <div className="mt-2 rounded-2xl border border-dashed border-lab-hairline px-3 py-3 text-sm leading-relaxed text-lab-ink-muted">
-        无掉落表。这版物种数据没有掉落物，不另编一份。伙伴技能说明里偶尔提到掉什么，那不是掉落表。
-      </div>
+      <DropBlock id={pal.id} />
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className={controlClass.primary} onClick={() => onCompare(pal.id)}>
           加入对比
@@ -274,6 +284,45 @@ function DexDetail({
         </button>
       </div>
     </DetailPanel>
+  );
+}
+
+function PartnerBlock({ id }: { id: string }) {
+  const copy = partnerCopy(id);
+  if (!copy) return <p className="mt-2 text-sm text-lab-ink-subtle">没有伙伴技能记录。</p>;
+  return (
+    <p className="mt-2 text-sm leading-relaxed text-lab-ink-muted">
+      <span className="text-lab-ink">{copy.title}</span>。{copy.desc}
+    </p>
+  );
+}
+
+function DropBlock({ id }: { id: string }) {
+  const drops = palDrops(id);
+  return (
+    <div className="mt-2 grid gap-4">
+      <DropGroup title="普通掉落" items={drops.normal} />
+      <DropGroup title="头目掉落" items={drops.alpha} />
+    </div>
+  );
+}
+
+function DropGroup({ title, items }: { title: string; items: DropLine[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <h4 className="text-sm text-lab-ink">{title}</h4>
+      <ul className="mt-1 border-t border-lab-hairline">
+        {items.map((item) => (
+          <li key={`${title}-${item.item}-${item.icon}`} className="flex min-h-11 items-center gap-3 border-b border-lab-hairline text-sm">
+            <img src={dropIconSrc(item.icon)} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" />
+            <span className="min-w-0 flex-1 text-lab-ink">{item.item}</span>
+            <span className="tabular-nums text-lab-ink-subtle">{item.qty}</span>
+            <span className="tabular-nums text-lab-ink-subtle">{item.prob}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

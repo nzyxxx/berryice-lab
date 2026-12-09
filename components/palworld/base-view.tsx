@@ -3,11 +3,11 @@
 import { controlClass } from "@/components/lab/control";
 import { coverCrew, jobCandidates, suggestCrew } from "@/lib/palworld/crew";
 import { palTable } from "@/lib/palworld/table";
-import { WORK_HARD, WORK_JOBS, workEfficiency, type WorkHardId, type WorkJobId } from "@/lib/palworld/work";
+import { WORK_HARD, WORK_ICON, WORK_JOBS, workEfficiency, type WorkHardId, type WorkJobId } from "@/lib/palworld/work";
 import { useMemo, useState } from "react";
 
 import { PalField } from "./fields";
-import { EmptyHint, NumberField } from "./present";
+import { EmptyHint, NumberField, PalInline, WorkMarks } from "./present";
 
 export function BaseView({
   focusId,
@@ -90,8 +90,9 @@ export function BaseView({
             const pal = palTable.byId.get(id);
             return (
               <li key={id} className="flex min-h-11 items-center justify-between gap-3 border-b border-lab-hairline text-sm">
-                <button type="button" className="text-left text-lab-ink" onClick={() => onFocus(id)}>
-                  {pal ? `${pal.name} · ${jobsOf(pal.work)}` : id}
+                <button type="button" className="flex min-w-0 items-center gap-2 text-left text-lab-ink" onClick={() => onFocus(id)}>
+                  <PalInline id={id} />
+                  {pal ? <WorkMarks pal={pal} /> : null}
                 </button>
                 <button type="button" className="min-h-11 text-lab-ink-subtle" onClick={() => setCrew((current) => current.filter((item) => item !== id))}>
                   移出
@@ -119,8 +120,9 @@ export function BaseView({
               <ul className="mt-2">
                 {picks.map((pick) => (
                   <li key={pick.palId} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-                    <span className="text-lab-ink">
-                      {nameOf(pick.palId)} · 适性 {pick.rank} · {trim(pick.power)}
+                    <span className="flex min-w-0 items-center gap-2 text-lab-ink">
+                      <PalInline id={pick.palId} />
+                      <span className="text-lab-ink-subtle">适性 {pick.rank} · {trim(pick.power)}</span>
                     </span>
                     <button
                       type="button"
@@ -148,7 +150,10 @@ export function BaseView({
               .filter((row) => row.available)
               .map((row) => (
                 <li key={row.id} className="flex min-h-11 items-center justify-between border-b border-lab-hairline text-sm">
-                  <span>{row.label}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <img src={WORK_ICON[row.id]} alt="" width={16} height={16} className="size-4" />
+                    {row.label}
+                  </span>
                   <span className="tabular-nums text-lab-ink-muted">
                     适性 {row.rank} · {row.power == null ? "—" : trim(row.power)}
                   </span>
@@ -166,12 +171,6 @@ export function BaseView({
       </section>
     </div>
   );
-}
-
-function jobsOf(work: Record<string, number>): string {
-  return WORK_JOBS.filter((job) => (work[job.id] ?? 0) > 0)
-    .map((job) => `${job.label}${work[job.id]}`)
-    .join(" ");
 }
 
 function nameOf(id: string): string {

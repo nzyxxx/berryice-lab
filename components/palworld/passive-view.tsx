@@ -172,7 +172,7 @@ export function PassiveView({
                       {passive.name}
                       {passive.unnamed ? "（没有中文名）" : ""}
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-lab-ink-subtle">{passiveSummary(passive)}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-lab-ink-subtle">{passiveSummary(passive)}</span>
                   </span>
                   <span className="text-right text-sm tabular-nums text-lab-ink">{passive.rank}</span>
                 </button>

@@ -2,6 +2,7 @@
 
 import { fieldClass } from "@/components/lab/control";
 import { elementLabel, palLabel } from "@/lib/palworld/table";
+import { PalPortrait } from "./present";
 import type { PalRecord, PassiveRecord } from "@/lib/palworld/types";
 import { useId, useMemo, useState } from "react";
 
@@ -61,7 +62,10 @@ export function PalField({
   return (
     <div>
       <p className="text-[11px] tracking-[0.18em] text-lab-ink-subtle">{label}</p>
-      <div className="relative mt-2">
+      <div className="mt-2 flex items-start gap-3">
+        {selected ? <PalPortrait id={selected.id} name={selected.name} size={40} /> : null}
+        <div className="min-w-0 flex-1">
+        <div className="relative">
         <input
           role="combobox"
           aria-expanded={open && query.trim().length > 0}
@@ -118,6 +122,8 @@ export function PalField({
           {selected.pool ? " 可以出在普通配种结果里。" : " 不在普通配种池里。"}
         </p>
       ) : null}
+        </div>
+      </div>
       {open && query.trim() ? (
         matches.length > 0 ? (
           <ul id={listId} role="listbox" className="mt-2 overflow-hidden rounded-2xl border border-lab-hairline bg-lab-surface-1">
@@ -131,10 +137,13 @@ export function PalField({
                     index === active ? "bg-lab-primary/20 shadow-[inset_3px_0_0_var(--lab-primary)]" : ""
                   }`}
                 >
-                  <span className="min-w-0">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <PalPortrait id={pal.id} name={pal.name} size={40} />
+                    <span className="min-w-0">
                     <span className="block truncate text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
                     <span className="block truncate text-xs text-lab-ink-subtle">
                       {pal.nameEn} · {pal.elements.map(elementLabel).join(" / ") || "属性未收录"}
+                    </span>
                     </span>
                   </span>
                 </button>

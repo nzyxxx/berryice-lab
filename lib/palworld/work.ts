@@ -22,6 +22,22 @@ export const WORK_JOBS = [
   { id: "farming", label: "牧场" },
 ] as const;
 
+/** 文件名沿用攻略包里的 palwork 图标，前缀和适性 id 不是同一套拼写。 */
+export const WORK_ICON: Record<(typeof WORK_JOBS)[number]["id"], string> = {
+  kindling: "/palworld/guides-20261119/kindling_生火__T_icon_palwork_00.webp",
+  watering: "/palworld/guides-20261119/watering_浇水__T_icon_palwork_01.webp",
+  planting: "/palworld/guides-20261119/planting_播种__T_icon_palwork_02.webp",
+  generating: "/palworld/guides-20261119/generating-electricity_发电__T_icon_palwork_03.webp",
+  handcraft: "/palworld/guides-20261119/handiwork_手工作业__T_icon_palwork_04.webp",
+  gathering: "/palworld/guides-20261119/gathering_采集__T_icon_palwork_05.webp",
+  logging: "/palworld/guides-20261119/lumbering_伐木__T_icon_palwork_06.webp",
+  mining: "/palworld/guides-20261119/mining_采矿__T_icon_palwork_07.webp",
+  medicine: "/palworld/guides-20261119/medicine-production_制药__T_icon_palwork_08.webp",
+  cooling: "/palworld/guides-20261119/cooling_冷却__T_icon_palwork_10.webp",
+  transport: "/palworld/guides-20261119/transporting_搬运__T_icon_palwork_11.webp",
+  farming: "/palworld/guides-20261119/farming_牧场__T_icon_palwork_12.webp",
+};
+
 export type WorkJobId = (typeof WORK_JOBS)[number]["id"];
 
 export const WORK_HARD = [

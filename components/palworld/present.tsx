@@ -1,7 +1,8 @@
 import { fieldClass } from "@/components/lab/control";
 import { glassSurfaceClass } from "@/components/uiverse/glass-surface";
-import { elementLabel } from "@/lib/palworld/table";
-import { WORK_JOBS } from "@/lib/palworld/work";
+import { palIconSrc } from "@/lib/palworld/content";
+import { elementLabel, palLabel, palTable } from "@/lib/palworld/table";
+import { WORK_ICON, WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import type { ReactNode } from "react";
 
@@ -11,10 +12,12 @@ const pressEase =
 export function Chip({
   pressed,
   onClick,
+  compact,
   children,
 }: {
   pressed?: boolean;
   onClick: () => void;
+  compact?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -22,7 +25,9 @@ export function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-11 shrink-0 origin-center items-center rounded-full px-3 text-sm outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
+      className={`inline-flex min-h-11 origin-center items-center rounded-full text-sm outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
+        compact ? "w-full min-w-0 justify-center px-0 text-[13px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
+      } ${
         pressed
           ? "border border-transparent bg-lab-ink text-lab-canvas shadow-none dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))] dark:text-lab-ink"
           : "border border-lab-hairline bg-transparent text-lab-ink-muted hover:text-lab-ink"
@@ -99,13 +104,39 @@ export function elementLine(pal: PalRecord): string {
   return pal.elements.map(elementLabel).join(" / ");
 }
 
-export function workBrief(pal: PalRecord): string {
-  const jobs = WORK_JOBS.filter((job) => (pal.work[job.id] ?? 0) > 0).sort(
-    (a, b) => (pal.work[b.id] ?? 0) - (pal.work[a.id] ?? 0)
+export function palJobs(pal: PalRecord) {
+  return WORK_JOBS.filter((job) => (pal.work[job.id] ?? 0) > 0);
+}
+
+export function PalPortrait({ id, name, size }: { id: string; name: string; size: 40 | 80 }) {
+  const box = size === 40 ? "size-10 rounded-lg" : "size-20 rounded-2xl";
+  return <img src={palIconSrc(id)} alt={name} width={size} height={size} className={`${box} shrink-0 object-cover`} />;
+}
+
+export function WorkMarks({ pal }: { pal: PalRecord }) {
+  const jobs = palJobs(pal);
+  if (jobs.length === 0) return <span>没有工作适性</span>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      {jobs.map((job) => (
+        <span key={job.id} className="inline-flex items-center gap-1">
+          <img src={WORK_ICON[job.id]} alt={job.label} width={16} height={16} className="size-4 shrink-0" />
+          <span className="tabular-nums">{pal.work[job.id]}</span>
+        </span>
+      ))}
+    </span>
   );
-  if (jobs.length === 0) return "没有工作适性";
-  const head = jobs.slice(0, 3).map((job) => `${job.label}${pal.work[job.id]}`).join(" ");
-  return jobs.length > 3 ? `${head} +${jobs.length - 3}` : head;
+}
+
+export function PalInline({ id }: { id: string }) {
+  const pal = palTable.byId.get(id);
+  if (!pal) return <span>{id}</span>;
+  return (
+    <span className="inline-flex items-center gap-1 align-middle">
+      <PalPortrait id={pal.id} name={pal.name} size={40} />
+      <span>{palLabel(pal)}</span>
+    </span>
+  );
 }
 
 export function NumberField({

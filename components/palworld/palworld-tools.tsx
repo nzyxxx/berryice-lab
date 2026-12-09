@@ -11,7 +11,7 @@ import { BuildView } from "./build-view";
 import { CompareView } from "./compare-view";
 import { DexView } from "./dex-view";
 import { PassiveView } from "./passive-view";
-import { Chip, FilterDeck, elementLine, workBrief } from "./present";
+import { Chip, FilterDeck, PalPortrait, WorkMarks, elementLine } from "./present";
 
 const TABS = [
   { id: "dex", label: "图鉴" },
@@ -117,11 +117,15 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
                   <button
                     type="button"
                     onClick={() => openPal(pal.id, "dex")}
-                    className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
+                    className="flex min-h-11 w-full items-center gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary"
                   >
-                    <span className="text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
-                    <span className="truncate text-xs text-lab-ink-subtle">
-                      {elementLine(pal)} · {workBrief(pal)}
+                    <PalPortrait id={pal.id} name={pal.name} size={40} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-lab-ink-subtle">
+                        <span>{elementLine(pal)}</span>
+                        <WorkMarks pal={pal} />
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -132,9 +136,9 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
           ) : null}
         </FilterDeck>
       </div>
-      <div aria-label="帕鲁工具" className="mt-4 flex flex-wrap gap-2">
+      <div aria-label="帕鲁工具" className="mt-4 grid grid-cols-6 gap-1 sm:flex sm:flex-wrap sm:gap-2">
         {TABS.map((item) => (
-          <Chip key={item.id} pressed={tab === item.id} onClick={() => remember(item.id)}>
+          <Chip key={item.id} compact pressed={tab === item.id} onClick={() => remember(item.id)}>
             {item.label}
           </Chip>
         ))}
@@ -209,9 +213,9 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         <summary className="inline-flex min-h-11 cursor-pointer items-center text-lab-ink-muted">数据从哪来，缺了什么</summary>
         <div className="mt-3 grid max-w-xl gap-3">
           <p>
-            帕鲁、特殊组合、词条、伙伴技能和主动技能来自 PalSphere 对 Palworld {DATA_VERSION.game} 客户端表的整理，提取于 {DATA_VERSION.extractedAt}。中文帕鲁名和词条名按内部 id 对照游戏简体字符串。作业速度表来自 2026-09-25 的 BP_PalGameSetting。
+            帕鲁、特殊组合、词条、伙伴技能和主动技能来自 PalSphere 对 Palworld {DATA_VERSION.game} 客户端表的整理，提取于 {DATA_VERSION.extractedAt}。中文帕鲁名和词条名按内部 id 对照游戏简体字符串。作业速度表来自 2026-09-25 的 BP_PalGameSetting。中文技能名、伙伴技能、掉落和帕鲁图标来自 paldb.cc 的简体中文页。
           </p>
-          <p>没有掉落表，也没有词条互斥表。伙伴技能和主动技能名是英文。Astralym 没有中文名。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条只列了写明的那些。</p>
+          <p>没有词条互斥表。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条只列了写明的那些。</p>
         </div>
       </details>
       <button

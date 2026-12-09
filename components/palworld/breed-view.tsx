@@ -7,7 +7,7 @@ import { palLabel, palTable } from "@/lib/palworld/table";
 import { useState } from "react";
 
 import { PalField, PassiveField } from "./fields";
-import { EmptyHint } from "./present";
+import { EmptyHint, PalInline } from "./present";
 
 export function BreedView({
   leftId,
@@ -66,10 +66,14 @@ export function BreedView({
             {plan.steps.length > 0 ? (
               <ol className="border-t border-lab-hairline">
                 {plan.steps.map((step, index) => (
-                  <li key={`${step.childId}-${index}`} className="border-b border-lab-hairline py-3">
-                    <span className="tabular-nums text-lab-ink-subtle">{index + 1}. </span>
-                    {nameOf(step.parents[0])} × {nameOf(step.parents[1])} → {nameOf(step.childId)}
-                    <span className="ml-2 text-lab-ink-subtle">{step.via === "special" ? "特殊" : "普通"}</span>
+                  <li key={`${step.childId}-${index}`} className="flex flex-wrap items-center gap-2 border-b border-lab-hairline py-3">
+                    <span className="tabular-nums text-lab-ink-subtle">{index + 1}.</span>
+                    <PalInline id={step.parents[0]} />
+                    <span>×</span>
+                    <PalInline id={step.parents[1]} />
+                    <span>→</span>
+                    <PalInline id={step.childId} />
+                    <span className="text-lab-ink-subtle">{step.via === "special" ? "特殊" : "普通"}</span>
                     <button type="button" className={`${controlClass.quiet} ml-1`} onClick={() => onOpenPal(step.childId)}>
                       看图鉴
                     </button>
@@ -116,8 +120,8 @@ export function BreedView({
               <p>{forward.ok ? forward.message : forward.message}</p>
               {forward.ok
                 ? forward.children.map((child) => (
-                    <button key={child.id} type="button" className={`${controlClass.quiet} mt-2`} onClick={() => onOpenPal(child.id)}>
-                      看 {nameOf(child.id)}
+                    <button key={child.id} type="button" className={`${controlClass.quiet} mt-2 inline-flex items-center gap-2`} onClick={() => onOpenPal(child.id)}>
+                      看 <PalInline id={child.id} />
                     </button>
                   ))
                 : null}
@@ -139,8 +143,10 @@ export function BreedView({
               {shown.slice(0, 12).map((pair) => (
                 <li key={`${pair.code}-${pair.parents.join("-")}`} className="border-b border-lab-hairline py-3 text-sm text-lab-ink">
                   <span className="text-lab-ink-subtle">{pair.code === "special" ? "特殊" : pair.code === "same" ? "同种" : "普通"}</span>
-                  <span className="ml-2">
-                    {nameOf(pair.parents[0])} × {nameOf(pair.parents[1])}
+                  <span className="ml-2 inline-flex flex-wrap items-center gap-2">
+                    <PalInline id={pair.parents[0]} />
+                    <span>×</span>
+                    <PalInline id={pair.parents[1]} />
                   </span>
                 </li>
               ))}

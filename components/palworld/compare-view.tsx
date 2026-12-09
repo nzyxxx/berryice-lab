@@ -1,12 +1,14 @@
 "use client";
 
+import { dropIconSrc, palDrops, partnerCopy } from "@/lib/palworld/content";
 import { combatStat } from "@/lib/palworld/stats";
 import { palLabel, palTable } from "@/lib/palworld/table";
 import { sizeLabel, travelLabel } from "@/lib/palworld/text";
 import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
+import type { ReactNode } from "react";
 
-import { EmptyHint, elementLine } from "./present";
+import { EmptyHint, PalPortrait, elementLine } from "./present";
 
 export function CompareView({ ids, onRemove }: { ids: string[]; onRemove: (id: string) => void }) {
   const pals = ids.map((id) => palTable.byId.get(id)).filter((pal): pal is PalRecord => Boolean(pal));
@@ -22,7 +24,7 @@ export function CompareView({ ids, onRemove }: { ids: string[]; onRemove: (id: s
   return (
     <div>
         <p className="max-w-xl text-sm leading-relaxed text-lab-ink-subtle">
-        同一种数字里更有用的一格用强调色。阶级越低越稀有，食量越低越省，所以这两行标的是更小的数。掉落没有数据，每一列都写无数据。
+        同一种数字里更有用的一格用强调色。阶级越低越稀有，食量越低越省，所以这两行标的是更小的数。
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[36rem] border-t border-lab-hairline text-left text-sm">
@@ -31,7 +33,10 @@ export function CompareView({ ids, onRemove }: { ids: string[]; onRemove: (id: s
               <th className="sticky left-0 bg-lab-canvas py-3 pr-3 font-normal text-lab-ink-subtle">项目</th>
               {pals.map((pal) => (
                 <th key={pal.id} className="min-w-36 py-3 pr-3 font-medium text-lab-ink">
-                  {palLabel(pal)}
+                  <span className="flex items-center gap-2">
+                    <PalPortrait id={pal.id} name={pal.name} size={40} />
+                    <span>{palLabel(pal)}</span>
+                  </span>
                   <button type="button" onClick={() => onRemove(pal.id)} className="mt-1 block min-h-11 text-xs font-normal text-lab-ink-subtle">
                     移出
                   </button>
@@ -57,8 +62,23 @@ export function CompareView({ ids, onRemove }: { ids: string[]; onRemove: (id: s
   );
 }
 
-function compareRows(pals: PalRecord[]): { label: string; cells: { text: string; best: boolean }[] }[] {
-  const line = (label: string, read: (pal: PalRecord) => string, score?: (pal: PalRecord) => number | null) => {
+function DropNames({ id }: { id: string }) {
+  const items = palDrops(id).normal;
+  if (items.length === 0) return <span className="text-lab-ink-subtle">没有普通掉落</span>;
+  return (
+    <span className="flex flex-wrap gap-x-2 gap-y-1">
+      {items.map((item) => (
+        <span key={`${item.item}-${item.icon}`} className="inline-flex items-center gap-1">
+          <img src={dropIconSrc(item.icon)} alt="" width={16} height={16} className="size-4 shrink-0" />
+          {item.item}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function compareRows(pals: PalRecord[]): { label: string; cells: { text: ReactNode; best: boolean }[] }[] {
+  const line = (label: string, read: (pal: PalRecord) => ReactNode, score?: (pal: PalRecord) => number | null) => {
     const scores = score ? pals.map(score) : [];
     const max = scores.reduce<number | null>((best, value) => (value == null ? best : best == null || value > best ? value : best), null);
     const winners = score ? scores.filter((value) => value != null && value === max).length : 0;
@@ -95,7 +115,7 @@ function compareRows(pals: PalRecord[]): { label: string; cells: { text: string;
       )
     ),
     line("天生词条", (pal) => (pal.innate.length ? pal.innate.map((id) => palTable.passiveById.get(id)?.name ?? id).join("、") : "未写明")),
-    line("伙伴技能", (pal) => pal.partnerTitle || "没有"),
-    line("掉落", () => "无数据"),
+    line("伙伴技能", (pal) => partnerCopy(pal.id)?.title ?? "没有"),
+    line("掉落", (pal) => <DropNames id={pal.id} />),
   ];
 }

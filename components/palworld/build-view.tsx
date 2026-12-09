@@ -6,7 +6,7 @@ import { palLabel, palTable } from "@/lib/palworld/table";
 import { WORK_JOBS } from "@/lib/palworld/work";
 
 import { PalField, PassiveField } from "./fields";
-import { EmptyHint, NumberField, elementLine, workBrief } from "./present";
+import { EmptyHint, NumberField, PalPortrait, WorkMarks, elementLine } from "./present";
 
 export function BuildView({
   palId,
@@ -69,9 +69,17 @@ export function BuildView({
       {!pal || !stats ? <EmptyHint title="还没选帕鲁。" body="先在图鉴里点一只，或在上面搜名字。没有百分比的词条不会改这四个数。" /> : null}
       {pal && stats ? (
         <div className="mt-6 grid gap-3 border-t border-lab-hairline pt-6 text-sm leading-relaxed text-lab-ink">
-          <p>
-            {palLabel(pal)} · {elementLine(pal)} · {workBrief(pal)}
-          </p>
+          <div className="flex items-start gap-3">
+            <PalPortrait id={pal.id} name={pal.name} size={40} />
+            <div className="min-w-0">
+              <p>
+                {palLabel(pal)} · {elementLine(pal)}
+              </p>
+              <div className="mt-1 text-lab-ink-muted">
+                <WorkMarks pal={pal} />
+              </div>
+            </div>
+          </div>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {stats.lines.map((line) => (
               <div key={line.key}>

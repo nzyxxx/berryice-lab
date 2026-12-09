@@ -1,0 +1,41 @@
+import dropsJson from "./data/drops.json";
+import partnerZhJson from "./data/partner-zh.json";
+import skillZhJson from "./data/skill-zh.json";
+
+export type DropLine = {
+  item: string;
+  qty: string;
+  prob: string;
+  icon: string;
+};
+
+export type PalDrops = {
+  normal: DropLine[];
+  alpha: DropLine[];
+};
+
+const skillZh = skillZhJson as Record<string, string>;
+const partnerZh = partnerZhJson as Record<string, { title: string; desc: string }>;
+const drops = dropsJson as Record<string, PalDrops>;
+
+const emptyDrops: PalDrops = { normal: [], alpha: [] };
+
+export function skillLabel(name: string): string {
+  return skillZh[name] ?? name;
+}
+
+export function partnerCopy(id: string): { title: string; desc: string } | null {
+  return partnerZh[id] ?? null;
+}
+
+export function palDrops(id: string): PalDrops {
+  return drops[id] ?? emptyDrops;
+}
+
+export function palIconSrc(id: string): string {
+  return `/palworld/icons/T_${id}_icon_normal.webp`;
+}
+
+export function dropIconSrc(file: string): string {
+  return `/palworld/drop-icons/${file}`;
+}
