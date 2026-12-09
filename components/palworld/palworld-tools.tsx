@@ -214,6 +214,16 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
           <p>没有掉落表，也没有词条互斥表。伙伴技能和主动技能名是英文。Astralym 没有中文名。神树苗床的生命加成原文是省略号。吸血鬼没有百分比。有一对双亲会出两种后代，表里没有性别条件。天生词条只列了写明的那些。</p>
         </div>
       </details>
+      <button
+        type="button"
+        onClick={() => {
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        }}
+        className="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-2xl border border-lab-hairline text-sm text-lab-ink sm:hidden"
+      >
+        回到顶部
+      </button>
     </>
   );
 }

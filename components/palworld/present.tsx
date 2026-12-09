@@ -35,12 +35,11 @@ export function Chip({
 
 export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-surface-3 ${pressEase}`;
 
-/** 手机回顶圆在视口右缘往里 64px，页面已有 24px。卡片再收 48px，圆就落在卡片外面。 */
-export const listCardClass = "mt-4 max-sm:mr-12 rounded-2xl border border-lab-hairline";
+export const listCardClass = "mt-4 rounded-2xl border border-lab-hairline";
 
 export function FilterDeck({ children }: { children: ReactNode }) {
   return (
-    <div data-palworld-filter="" className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>
+    <div className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>
       {children}
     </div>
   );
