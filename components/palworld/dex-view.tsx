@@ -66,10 +66,8 @@ export function DexView({
       setMove(null);
       return;
     }
-    const panelShift = (panel?.scrollTop ?? 0) - move.panelScroll;
-    const shift = window.scrollY - move.scrollY + panelShift;
-    const fromAvatar = { ...move.avatar, y: move.avatar.y - shift };
-    const fromName = { ...move.name, y: move.name.y - shift };
+    const fromAvatar = move.avatar;
+    const fromName = move.name;
     if (move.dir === "open") {
       avatar.style.visibility = "hidden";
       name.style.visibility = "hidden";
@@ -143,8 +141,6 @@ export function DexView({
       dir: "open",
       avatar: boxOf(avatar),
       name: boxOf(name),
-      scrollY: window.scrollY,
-      panelScroll: document.querySelector<HTMLElement>('[role="tabpanel"]')?.scrollTop ?? 0,
     });
     onFocus(id);
   }
@@ -167,8 +163,6 @@ export function DexView({
       dir: "close",
       avatar: boxOf(avatar),
       name: boxOf(name),
-      scrollY: window.scrollY,
-      panelScroll: document.querySelector<HTMLElement>('[role="tabpanel"]')?.scrollTop ?? 0,
     });
     onFocus("");
   }
@@ -478,8 +472,6 @@ type SharedMove = {
   dir: "open" | "close";
   avatar: SharedBox;
   name: SharedBox;
-  scrollY: number;
-  panelScroll: number;
 };
 
 function boxOf(el: HTMLElement): SharedBox {
