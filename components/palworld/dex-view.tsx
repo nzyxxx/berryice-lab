@@ -78,7 +78,7 @@ export function DexView({
       fly.remove();
       setMove(null);
     };
-    const timer = window.setTimeout(finish, 420);
+    const timer = window.setTimeout(finish, 640);
     fly.addEventListener("transitionend", finish);
     return () => {
       window.clearTimeout(timer);
@@ -519,7 +519,7 @@ function flyAvatar(root: HTMLElement, img: HTMLImageElement, from: SharedBox, to
   root.appendChild(fly);
   const scale = from.w === 0 ? 1 : to.w / from.w;
   requestAnimationFrame(() => {
-    fly.style.transition = "transform 250ms cubic-bezier(.16, 1, .3, 1)";
+    fly.style.transition = "transform 500ms cubic-bezier(0, 0, 0.58, 1)";
     fly.style.transform = `translate(${to.x - from.x}px, ${to.y - from.y}px) scale(${scale})`;
   });
   return fly;

@@ -149,7 +149,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         </FilterDeck>
       </div>
       </div>
-      <div className={dexOpen ? "h-0 lg:h-4" : "h-4"} aria-hidden />
+      <div className={dexOpen ? "h-0 max-lg:-mt-10 lg:h-4" : "h-4"} aria-hidden />
       <div aria-label="帕鲁工具" className={glassSurfaceClass(`sticky z-40 ${toolTabsTopClass}`)}>
         <ChipTrack watch={tab} className="grid h-full grid-cols-6 items-center gap-1 px-1 sm:flex sm:flex-nowrap sm:gap-2 sm:px-2">
           {TABS.map((item) => (
