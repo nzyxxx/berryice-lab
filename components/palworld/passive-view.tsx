@@ -9,7 +9,7 @@ import type { PassiveRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
 import { PalField } from "./fields";
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, rowPressClass } from "./present";
 
 const RANKS = [-3, -2, -1, 1, 2, 3, 4, 5];
 const STATS: [string, string][] = [
@@ -151,8 +151,8 @@ export function PassiveView({
           <EmptyHint title="没有这样的词条。" body="换个效果，或点「没有数字」，看说明还在、百分比没解析出来的条目。" />
         </div>
       ) : (
-        <div className="mt-4 max-h-[70vh] overflow-y-auto rounded-2xl border border-lab-hairline">
-          <div className="sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle">
+        <div className="mt-4 rounded-2xl border border-lab-hairline">
+          <div className="sticky top-14 z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_1px_2px_-1px_rgb(0_0_0/0.06)]">
             <span>词条</span>
             <span className="text-right">阶级</span>
           </div>
@@ -165,7 +165,7 @@ export function PassiveView({
                     onTrait(passive.id);
                     onMode("detail");
                   }}
-                  className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary"
+                  className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary ${rowPressClass}`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-[15px] font-medium tracking-normal text-lab-ink">

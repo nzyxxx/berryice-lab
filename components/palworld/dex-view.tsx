@@ -9,7 +9,7 @@ import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, elementLine, workBrief } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, elementLine, rowPressClass, workBrief } from "./present";
 
 const ELEMENTS = ["Normal", "Fire", "Water", "Leaf", "Electricity", "Ice", "Earth", "Dark", "Dragon"] as const;
 
@@ -117,8 +117,8 @@ export function DexView({
             <EmptyHint title="没有同时满足的帕鲁。" body="去掉一个属性，或把工作适性降回 1 级。编号可以只打 12 这种数字。" />
           </div>
         ) : (
-          <div className="mt-4 max-h-[70vh] overflow-y-auto rounded-2xl border border-lab-hairline">
-            <div className="sticky top-0 z-10 grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] gap-3 border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle">
+          <div className="mt-4 rounded-2xl border border-lab-hairline">
+            <div className="sticky top-14 z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_1px_2px_-1px_rgb(0_0_0/0.06)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]">
               <span>帕鲁</span>
               <span className="hidden sm:block">工作</span>
               <span className="text-right">阶级</span>
@@ -130,7 +130,7 @@ export function DexView({
                     type="button"
                     aria-current={focusId === pal.id ? "true" : undefined}
                     onClick={() => onFocus(pal.id)}
-                    className={`grid min-h-11 w-full grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary ${
+                    className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${rowPressClass} ${
                       focusId === pal.id ? "bg-lab-surface-2" : ""
                     }`}
                   >

@@ -5,6 +5,9 @@ import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import type { ReactNode } from "react";
 
+const pressEase =
+  "transition-[transform,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none motion-reduce:active:scale-100";
+
 export function Chip({
   pressed,
   onClick,
@@ -19,14 +22,18 @@ export function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-lab-primary ${
-        pressed ? "bg-lab-ink text-lab-canvas" : "border border-lab-hairline text-lab-ink-muted hover:text-lab-ink"
+      className={`inline-flex min-h-11 shrink-0 origin-center items-center rounded-full px-3 text-sm outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
+        pressed
+          ? "bg-lab-surface-3 text-lab-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--lab-ink)_32%,transparent)]"
+          : "border border-lab-hairline bg-transparent text-lab-ink-muted hover:text-lab-ink"
       }`}
     >
       {children}
     </button>
   );
 }
+
+export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-surface-3 ${pressEase}`;
 
 export function FilterDeck({ children }: { children: ReactNode }) {
   return <div className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>{children}</div>;
@@ -53,18 +60,26 @@ export function ResultMeter({
   onClear?: () => void;
 }) {
   return (
-    <div className="mt-4 flex min-h-11 items-center justify-between gap-3 border-t border-white/20 pt-3 dark:border-white/10">
+    <div className="mt-4">
+    <div className="flex min-h-11 items-center justify-between gap-3 border-t border-white/20 pt-3 dark:border-white/10">
       <p className="text-sm tabular-nums text-lab-ink">
         {shown.toLocaleString("zh-CN")}
         <span className="text-lab-ink-subtle"> / {total.toLocaleString("zh-CN")} {unit}</span>
       </p>
       {onClear ? (
-        <button type="button" onClick={onClear} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted hover:text-lab-ink">
+        <button type="button" onClick={onClear} className="inline-flex min-h-11 items-center pr-16 text-sm text-lab-ink-muted hover:text-lab-ink sm:pr-0">
           清除条件
         </button>
       ) : (
-        <span className="text-xs text-lab-ink-subtle">未筛选</span>
+        <span className="pr-16 text-xs text-lab-ink-subtle sm:pr-0">未筛选</span>
       )}
+    </div>
+    <div className="mt-2 h-1 overflow-hidden rounded-full bg-lab-surface-3" aria-hidden>
+      <div
+        className="h-full rounded-full bg-lab-primary/80 transition-[width] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none"
+        style={{ width: `${total > 0 ? (shown / total) * 100 : 0}%` }}
+      />
+    </div>
     </div>
   );
 }

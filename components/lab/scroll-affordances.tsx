@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { ArrowUp } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -10,6 +11,8 @@ import { useEffect, useRef, useState } from "react";
  * 只有「是否露出回顶按钮」这种低频布尔值才值得进 state。
  */
 export function ScrollAffordances() {
+  const path = usePathname() ?? "";
+  const palworldTools = path.startsWith("/games/palworld/tools");
   const barRef = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
   const [atDepth, setAtDepth] = useState(false);
@@ -75,6 +78,7 @@ export function ScrollAffordances() {
         tabIndex={scrollable && atDepth ? 0 : -1}
         className={cn(
           "fixed bottom-5 right-5 z-[80] inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3",
+          palworldTools && "max-sm:w-11 max-sm:px-0",
           "border border-lab-hairline bg-lab-surface-1 text-lab-ink shadow-[0_10px_24px_-14px_rgba(15,18,24,0.55)]",
           "transition-opacity duration-200",
           "hover:border-lab-primary/45 hover:text-lab-primary",
@@ -83,7 +87,7 @@ export function ScrollAffordances() {
         )}
       >
         <ArrowUp className="size-4" aria-hidden />
-        <span className="text-sm tracking-normal">顶部</span>
+        <span className={cn("text-sm tracking-normal", palworldTools && "max-sm:sr-only")}>顶部</span>
       </button>
     </>
   );

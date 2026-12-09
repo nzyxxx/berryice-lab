@@ -28,7 +28,7 @@ export default async function PalworldToolsPage({ searchParams }: PageProps) {
   const raw = await searchParams;
   return (
     <PageShell backHref="/games/palworld" backLabel="幻兽帕鲁">
-      <PageContainer>
+      <PageContainer className="pb-32">
         <PalworldTools
           initial={{
             tab: first(raw.tab),
