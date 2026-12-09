@@ -11,7 +11,7 @@ import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, PalPortrait, ResultMeter, WorkMarks, elementLine, listCardClass, rowPressClass } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, PalPortrait, ResultMeter, WorkMarks, belowToolTabsTopClass, belowToolTabsTopLgClass, elementLine, listCardClass, rowPressClass } from "./present";
 
 const ELEMENTS = ["Normal", "Fire", "Water", "Leaf", "Electricity", "Ice", "Earth", "Dark", "Dragon"] as const;
 
@@ -120,7 +120,7 @@ export function DexView({
           </div>
         ) : (
           <div className={listCardClass}>
-            <div className="sticky top-[57px] z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]">
+            <div className={`sticky z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${belowToolTabsTopClass}`}>
               <span>帕鲁</span>
               <span className="hidden sm:block">工作</span>
               <span className="text-right">阶级</span>
@@ -158,7 +158,7 @@ export function DexView({
           </div>
         )}
       </div>
-      <div className={`${selected ? "" : "hidden lg:block"} lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100dvh-5.5rem)] lg:self-start lg:overflow-y-auto`}>
+      <div className={`${selected ? "" : "hidden lg:block"} lg:sticky lg:self-start lg:overflow-y-auto ${belowToolTabsTopLgClass}`}>
         {selected ? (
           <DexDetail
             pal={selected}

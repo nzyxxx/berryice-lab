@@ -1,6 +1,7 @@
 "use client";
 
 import { fieldClass } from "@/components/lab/control";
+import { glassSurfaceClass } from "@/components/uiverse/glass-surface";
 import { browsePals } from "@/lib/palworld/search";
 import { DATA_VERSION, palLabel, palTable } from "@/lib/palworld/table";
 import { useMemo, useState } from "react";
@@ -11,7 +12,7 @@ import { BuildView } from "./build-view";
 import { CompareView } from "./compare-view";
 import { DexView } from "./dex-view";
 import { PassiveView } from "./passive-view";
-import { Chip, FilterDeck, PalPortrait, WorkMarks, elementLine } from "./present";
+import { Chip, FilterDeck, PalPortrait, WorkMarks, elementLine, toolTabsTopClass } from "./present";
 
 const TABS = [
   { id: "dex", label: "图鉴" },
@@ -140,7 +141,13 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         </FilterDeck>
       </div>
       </div>
-      <div aria-label="帕鲁工具" className={`grid grid-cols-6 gap-1 sm:flex sm:flex-wrap sm:gap-2 ${dexOpen ? "mt-0 lg:mt-4" : "mt-4"}`}>
+      <div className={dexOpen ? "h-0 lg:h-4" : "h-4"} aria-hidden />
+      <div
+        aria-label="帕鲁工具"
+        className={glassSurfaceClass(
+          `sticky z-40 grid grid-cols-6 items-center gap-1 px-1 sm:flex sm:flex-nowrap sm:gap-2 sm:px-2 ${toolTabsTopClass}`
+        )}
+      >
         {TABS.map((item) => (
           <Chip key={item.id} compact pressed={tab === item.id} onClick={() => remember(item.id)}>
             {item.label}

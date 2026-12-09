@@ -42,6 +42,13 @@ export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-su
 
 export const listCardClass = "mt-4 rounded-2xl border border-lab-hairline";
 
+export const toolTabsTopClass = "top-[var(--lab-header-bottom)] h-[var(--pal-tool-tabs)]";
+
+export const belowToolTabsTopClass = "top-[calc(var(--lab-header-bottom)+var(--pal-tool-tabs))]";
+
+export const belowToolTabsTopLgClass =
+  "lg:top-[calc(var(--lab-header-bottom)+var(--pal-tool-tabs))] lg:max-h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs)-1rem)]";
+
 export function FilterDeck({ children }: { children: ReactNode }) {
   return (
     <div className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>

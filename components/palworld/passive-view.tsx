@@ -9,7 +9,7 @@ import type { PassiveRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
 import { PalField } from "./fields";
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, listCardClass, rowPressClass } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, belowToolTabsTopClass, listCardClass, rowPressClass } from "./present";
 
 const RANKS = [-3, -2, -1, 1, 2, 3, 4, 5];
 const STATS: [string, string][] = [
@@ -152,7 +152,7 @@ export function PassiveView({
         </div>
       ) : (
         <div className={listCardClass}>
-          <div className="sticky top-[57px] z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle">
+          <div className={`sticky z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${belowToolTabsTopClass}`}>
             <span>词条</span>
             <span className="text-right">阶级</span>
           </div>

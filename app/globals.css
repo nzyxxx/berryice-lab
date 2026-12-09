@@ -74,6 +74,9 @@
 
 :root {
   color-scheme: light;
+  /* 顶栏 h-14 加 1px 底边。帕鲁工具标签条高度含玻璃边，列表表头和桌面详情都从它下面起算。 */
+  --lab-header-bottom: 57px;
+  --pal-tool-tabs: 3.25rem;
   --lab-canvas: #f5f7fa;
   --lab-atmosphere:
     radial-gradient(ellipse 70% 46% at 10% -12%, color-mix(in oklab, var(--lab-accent-glow) 18%, transparent), transparent 60%),
