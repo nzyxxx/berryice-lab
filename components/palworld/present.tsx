@@ -35,6 +35,9 @@ export function Chip({
 
 export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-surface-3 ${pressEase}`;
 
+/** 手机回顶是 44px 圆、距右边 20px。页面已留 24px，圆仍盖住右边 40px，再留 64px 才让阶级离开它。 */
+export const rankClearanceClass = "py-2 pl-3 pr-16 sm:px-3";
+
 export function FilterDeck({ children }: { children: ReactNode }) {
   return (
     <div data-palworld-filter="" className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>

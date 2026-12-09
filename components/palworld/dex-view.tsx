@@ -9,7 +9,7 @@ import { WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import { useMemo, useState } from "react";
 
-import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, elementLine, rowPressClass, workBrief } from "./present";
+import { Chip, DetailPanel, EmptyHint, FilterDeck, FilterGroup, ResultMeter, elementLine, rankClearanceClass, rowPressClass, workBrief } from "./present";
 
 const ELEMENTS = ["Normal", "Fire", "Water", "Leaf", "Electricity", "Ice", "Earth", "Dark", "Dragon"] as const;
 
@@ -118,7 +118,7 @@ export function DexView({
           </div>
         ) : (
           <div className="mt-4 rounded-2xl border border-lab-hairline">
-            <div className="sticky top-[57px] z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_2px_0_var(--lab-canvas),0_3px_0_var(--lab-hairline)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]">
+            <div className={`sticky top-[57px] z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_2px_0_var(--lab-canvas),0_3px_0_var(--lab-hairline)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${rankClearanceClass}`}>
               <span>帕鲁</span>
               <span className="hidden sm:block">工作</span>
               <span className="text-right">阶级</span>
@@ -130,16 +130,14 @@ export function DexView({
                     type="button"
                     aria-current={focusId === pal.id ? "true" : undefined}
                     onClick={() => onFocus(pal.id)}
-                    className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 px-3 py-2 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${rowPressClass} ${
+                    className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 text-left outline-none hover:bg-lab-surface-1 focus-visible:ring-2 focus-visible:ring-lab-primary sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem] ${rankClearanceClass} ${rowPressClass} ${
                       focusId === pal.id ? "bg-lab-surface-2" : ""
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="flex min-w-0 items-baseline gap-2 sm:block">
-                        <span className="min-w-0 truncate text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
-                        <span className="min-w-0 truncate text-xs text-lab-ink-subtle sm:hidden">
-                          {elementLine(pal)} · {workBrief(pal)}
-                        </span>
+                      <span className="block text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
+                      <span className="mt-0.5 block truncate text-xs text-lab-ink-subtle sm:hidden">
+                        {elementLine(pal)} · {workBrief(pal)}
                       </span>
                       <span className="mt-0.5 hidden truncate text-xs text-lab-ink-subtle sm:block">{elementLine(pal)}</span>
                     </span>
