@@ -168,12 +168,14 @@ export function Chip({
   pressed,
   onClick,
   compact,
+  mark = true,
   icon,
   children,
 }: {
   pressed?: boolean;
   onClick: () => void;
   compact?: boolean;
+  mark?: boolean;
   icon?: ReactNode;
   children: ReactNode;
 }) {
@@ -192,22 +194,24 @@ export function Chip({
         compact ? "w-full min-w-0 justify-center whitespace-nowrap px-0.5 text-[13px] sm:w-auto sm:shrink-0 sm:px-3 sm:text-sm" : "shrink-0 px-3"
       } ${fill}`}
     >
-      <span
-        aria-hidden
-        className={`grid shrink-0 place-items-center overflow-hidden transition-[opacity,transform,scale,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-none ${
-          compact
-            ? pressed
-              ? "mr-0 w-0 scale-75 opacity-0 blur-[2px] sm:mr-2 sm:w-3.5 sm:scale-100 sm:opacity-100 sm:blur-none"
-              : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
-            : pressed
-              ? "mr-2 w-3.5 scale-100 opacity-100 blur-none"
-              : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
-        }`}
-      >
-        <Check className={compact ? "hidden size-3.5 sm:block" : "size-3.5"} strokeWidth={2.5} />
-      </span>
+      {mark ? (
+        <span
+          aria-hidden
+          className={`grid shrink-0 place-items-center overflow-hidden transition-[opacity,transform,scale,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-none ${
+            compact
+              ? pressed
+                ? "mr-0 w-0 scale-75 opacity-0 blur-[2px] sm:mr-2 sm:w-3.5 sm:scale-100 sm:opacity-100 sm:blur-none"
+                : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
+              : pressed
+                ? "mr-2 w-3.5 scale-100 opacity-100 blur-none"
+                : "mr-0 w-0 scale-75 opacity-0 blur-[2px]"
+          }`}
+        >
+          <Check className={compact ? "hidden size-3.5 sm:block" : "size-3.5"} strokeWidth={2.5} />
+        </span>
+      ) : null}
       {icon ? <span className="mr-2 inline-flex size-4 shrink-0 items-center justify-center">{icon}</span> : null}
-      <span className={compact ? "whitespace-nowrap" : "min-w-0"}>{children}</span>
+      <span className={compact || !mark ? "whitespace-nowrap" : "min-w-0"}>{children}</span>
     </button>
   );
 }

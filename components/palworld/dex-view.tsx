@@ -66,10 +66,8 @@ export function DexView({
       setMove(null);
       return;
     }
-    const shift = move.dir === "close" ? tabsBottom() - move.anchorY : 0;
-    const from = { ...move.from, y: move.from.y + shift };
     avatar.style.visibility = "hidden";
-    const fly = flyAvatar(host, img, from, boxOf(img));
+    const fly = flyAvatar(host, img, move.from, boxOf(img));
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -78,7 +76,7 @@ export function DexView({
       fly.remove();
       setMove(null);
     };
-    const timer = window.setTimeout(finish, 640);
+    const timer = window.setTimeout(finish, 420);
     fly.addEventListener("transitionend", finish);
     return () => {
       window.clearTimeout(timer);
@@ -134,7 +132,6 @@ export function DexView({
       id,
       dir: "open",
       from: boxOf(img),
-      anchorY: tabsBottom(),
     });
     onFocus(id);
   }
@@ -155,7 +152,6 @@ export function DexView({
       id: selected.id,
       dir: "close",
       from: boxOf(img),
-      anchorY: tabsBottom(),
     });
     onFocus("");
   }
@@ -169,12 +165,12 @@ export function DexView({
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="中文、英文或编号" className={`${fieldClass} mt-2`} />
           </label>
           <div className="mt-3.5 grid gap-3.5">
-            <FilterGroup label="属性" slide watch={element} chipsClassName="grid grid-cols-5 gap-1.5 [&_button]:w-full [&_button]:min-w-0 [&_button]:px-1">
-              <Chip pressed={element === ""} onClick={() => setElement("")}>
+            <FilterGroup label="属性" slide watch={element} chipsClassName="grid grid-cols-5 gap-1.5 [&_button]:w-full [&_button]:whitespace-nowrap [&_button]:px-1">
+              <Chip mark={false} pressed={element === ""} onClick={() => setElement("")}>
                 全部
               </Chip>
               {ELEMENTS.map((id) => (
-                <Chip key={id} pressed={element === id} onClick={() => setElement(id)}>
+                <Chip mark={false} key={id} pressed={element === id} onClick={() => setElement(id)}>
                   {elementLabel(id)}
                 </Chip>
               ))}
@@ -330,7 +326,7 @@ function DexDetail({
   const works = WORK_JOBS.filter((job) => (pal.work[job.id] ?? 0) > 0);
   return (
     <>
-    <button type="button" onClick={onBack} className="relative z-40 inline-flex min-h-11 items-center text-sm text-lab-ink-muted lg:hidden">
+    <button type="button" onClick={onBack} className="relative z-50 inline-flex min-h-11 items-center bg-lab-canvas text-sm text-lab-ink-muted lg:hidden">
       ← 返回列表
     </button>
     <DetailPanel>
@@ -468,12 +464,7 @@ type SharedMove = {
   id: string;
   dir: "open" | "close";
   from: SharedBox;
-  anchorY: number;
 };
-
-function tabsBottom() {
-  return document.querySelector<HTMLElement>('[aria-label="帕鲁工具"]')?.getBoundingClientRect().bottom ?? 0;
-}
 
 function boxOf(el: HTMLElement): SharedBox {
   const rect = el.getBoundingClientRect();
@@ -512,15 +503,20 @@ function flyAvatar(root: HTMLElement, img: HTMLImageElement, from: SharedBox, to
   fly.style.objectFit = "cover";
   fly.style.borderRadius = "8px";
   fly.style.margin = "0";
-  fly.style.zIndex = "20";
+  fly.style.zIndex = "10";
   fly.style.pointerEvents = "none";
-  fly.style.transformOrigin = "0 0";
+  fly.style.transformOrigin = "center center";
+  fly.style.transform = "translate(0px, 0px) scale(1)";
   fly.style.transition = "none";
   root.appendChild(fly);
   const scale = from.w === 0 ? 1 : to.w / from.w;
+  const fromCx = from.x + from.w / 2;
+  const fromCy = from.y + from.h / 2;
+  const toCx = to.x + to.w / 2;
+  const toCy = to.y + to.h / 2;
   requestAnimationFrame(() => {
-    fly.style.transition = "transform 500ms cubic-bezier(0, 0, 0.58, 1)";
-    fly.style.transform = `translate(${to.x - from.x}px, ${to.y - from.y}px) scale(${scale})`;
+    fly.style.transition = "transform 250ms cubic-bezier(.16, 1, .3, 1)";
+    fly.style.transform = `translate(${toCx - fromCx}px, ${toCy - fromCy}px) scale(${scale})`;
   });
   return fly;
 }
