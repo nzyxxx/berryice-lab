@@ -118,7 +118,7 @@ export function DexView({
           </div>
         ) : (
           <div className="mt-4 rounded-2xl border border-lab-hairline">
-            <div className="sticky top-14 z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_1px_2px_-1px_rgb(0_0_0/0.06)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]">
+            <div className="sticky top-[57px] z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_2px_0_var(--lab-canvas),0_3px_0_var(--lab-hairline)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]">
               <span>帕鲁</span>
               <span className="hidden sm:block">工作</span>
               <span className="text-right">阶级</span>
@@ -135,9 +135,13 @@ export function DexView({
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
-                      <span className="mt-0.5 block truncate text-xs text-lab-ink-subtle sm:hidden">{workBrief(pal)}</span>
-                      <span className="mt-0.5 block truncate text-xs text-lab-ink-subtle">{elementLine(pal)}</span>
+                      <span className="flex min-w-0 items-baseline gap-2 sm:block">
+                        <span className="min-w-0 truncate text-[15px] font-medium tracking-normal text-lab-ink">{palLabel(pal)}</span>
+                        <span className="min-w-0 truncate text-xs text-lab-ink-subtle sm:hidden">
+                          {elementLine(pal)} · {workBrief(pal)}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 hidden truncate text-xs text-lab-ink-subtle sm:block">{elementLine(pal)}</span>
                     </span>
                     <span className="hidden truncate text-xs text-lab-ink-muted sm:block">{workBrief(pal)}</span>
                     <span className="text-right text-sm tabular-nums text-lab-ink">{pal.pool ? pal.rank : "特殊"}</span>
@@ -148,7 +152,7 @@ export function DexView({
           </div>
         )}
       </div>
-      <div className={!selected ? "hidden lg:block" : ""}>
+      <div className={`${selected ? "" : "hidden lg:block"} lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100dvh-5.5rem)] lg:self-start lg:overflow-y-auto`}>
         {selected ? (
           <DexDetail
             pal={selected}

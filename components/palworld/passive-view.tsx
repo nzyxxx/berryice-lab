@@ -152,7 +152,7 @@ export function PassiveView({
         </div>
       ) : (
         <div className="mt-4 rounded-2xl border border-lab-hairline">
-          <div className="sticky top-14 z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-surface-1 px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_1px_2px_-1px_rgb(0_0_0/0.06)]">
+          <div className="sticky top-[57px] z-10 grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 rounded-t-2xl border-b border-lab-hairline bg-lab-canvas px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle shadow-[0_2px_0_var(--lab-canvas),0_3px_0_var(--lab-hairline)]">
             <span>词条</span>
             <span className="text-right">阶级</span>
           </div>

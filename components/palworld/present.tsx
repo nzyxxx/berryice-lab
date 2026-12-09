@@ -24,7 +24,7 @@ export function Chip({
       onClick={onClick}
       className={`inline-flex min-h-11 shrink-0 origin-center items-center rounded-full px-3 text-sm outline-none active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-lab-primary ${pressEase} ${
         pressed
-          ? "bg-lab-surface-3 text-lab-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--lab-ink)_32%,transparent)]"
+          ? "border border-transparent bg-lab-ink text-lab-canvas shadow-none dark:bg-[color-mix(in_srgb,var(--lab-ink)_40%,var(--lab-surface-1))] dark:text-lab-ink"
           : "border border-lab-hairline bg-transparent text-lab-ink-muted hover:text-lab-ink"
       }`}
     >
@@ -36,7 +36,11 @@ export function Chip({
 export const rowPressClass = `origin-center active:scale-[0.98] active:bg-lab-surface-3 ${pressEase}`;
 
 export function FilterDeck({ children }: { children: ReactNode }) {
-  return <div className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>{children}</div>;
+  return (
+    <div data-palworld-filter="" className={glassSurfaceClass("rounded-3xl p-4 sm:p-5")}>
+      {children}
+    </div>
+  );
 }
 
 export function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
@@ -67,11 +71,11 @@ export function ResultMeter({
         <span className="text-lab-ink-subtle"> / {total.toLocaleString("zh-CN")} {unit}</span>
       </p>
       {onClear ? (
-        <button type="button" onClick={onClear} className="inline-flex min-h-11 items-center pr-16 text-sm text-lab-ink-muted hover:text-lab-ink sm:pr-0">
+        <button type="button" onClick={onClear} className="inline-flex min-h-11 items-center text-sm text-lab-ink-muted hover:text-lab-ink">
           清除条件
         </button>
       ) : (
-        <span className="pr-16 text-xs text-lab-ink-subtle sm:pr-0">未筛选</span>
+        <span className="text-xs text-lab-ink-subtle">未筛选</span>
       )}
     </div>
     <div className="mt-2 h-1 overflow-hidden rounded-full bg-lab-surface-3" aria-hidden>
