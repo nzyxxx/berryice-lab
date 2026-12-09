@@ -61,36 +61,30 @@ export function DexView({
     const scope = move.dir === "open" ? detailRef.current : listRef.current;
     const host = move.dir === "open" ? detailRef.current : document.body;
     const avatar = scope?.querySelector<HTMLElement>(`[data-shared-avatar="${CSS.escape(move.id)}"]`);
-    const name = scope?.querySelector<HTMLElement>(`[data-shared-name="${CSS.escape(move.id)}"]`);
-    if (!avatar || !name || !host) {
+    const img = avatar?.querySelector("img");
+    if (!avatar || !img || !host) {
       setMove(null);
       return;
     }
     const shift = move.dir === "close" ? tabsBottom() - move.anchorY : 0;
-    const fromAvatar = { ...move.avatar, y: move.avatar.y + shift };
-    const fromName = { ...move.name, y: move.name.y + shift };
-    if (move.dir === "open") {
-      avatar.style.visibility = "hidden";
-      name.style.visibility = "hidden";
-    }
-    const flyers = [
-      flyShared(host, avatar, fromAvatar, boxOf(avatar)),
-      flyShared(host, name, fromName, boxOf(name)),
-    ];
+    const from = { ...move.from, y: move.from.y + shift };
+    avatar.style.visibility = "hidden";
+    const fly = flyAvatar(host, img, from, boxOf(img));
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
       avatar.style.visibility = "";
-      name.style.visibility = "";
-      flyers.forEach((node) => node.remove());
+      fly.remove();
       setMove(null);
     };
     const timer = window.setTimeout(finish, 420);
-    flyers.forEach((node) => node.addEventListener("transitionend", finish));
+    fly.addEventListener("transitionend", finish);
     return () => {
       window.clearTimeout(timer);
-      flyers.forEach((node) => node.removeEventListener("transitionend", finish));
+      fly.removeEventListener("transitionend", finish);
+      fly.remove();
+      avatar.style.visibility = "";
     };
   }, [move]);
 
@@ -129,19 +123,17 @@ export function DexView({
       onFocus(id);
       return;
     }
-    const avatar = row.querySelector<HTMLElement>("[data-shared-avatar]");
-    const name = row.querySelector<HTMLElement>("[data-shared-name]");
+    const img = row.querySelector<HTMLImageElement>("[data-shared-avatar] img");
     const ul = row.closest("ul");
     if (ul) listScroll.current = ul.scrollTop;
-    if (!avatar || !name) {
+    if (!img) {
       onFocus(id);
       return;
     }
     setMove({
       id,
       dir: "open",
-      avatar: boxOf(avatar),
-      name: boxOf(name),
+      from: boxOf(img),
       anchorY: tabsBottom(),
     });
     onFocus(id);
@@ -154,25 +146,23 @@ export function DexView({
       onFocus("");
       return;
     }
-    const avatar = detailRef.current?.querySelector<HTMLElement>("[data-shared-avatar]");
-    const name = detailRef.current?.querySelector<HTMLElement>("[data-shared-name]");
-    if (!avatar || !name) {
+    const img = detailRef.current?.querySelector<HTMLImageElement>("[data-shared-avatar] img");
+    if (!img) {
       onFocus("");
       return;
     }
     setMove({
       id: selected.id,
       dir: "close",
-      avatar: boxOf(avatar),
-      name: boxOf(name),
+      from: boxOf(img),
       anchorY: tabsBottom(),
     });
     onFocus("");
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div ref={listRef} className={selected ? "max-lg:hidden" : ""}>
+    <>
+    <div className={selected ? "max-lg:hidden" : ""}>
         <FilterDeck>
           <label className="block text-[11px] tracking-[0.18em] text-lab-ink-subtle">
             在图鉴里找
@@ -244,12 +234,16 @@ export function DexView({
             }
           />
         </FilterDeck>
+    </div>
+    <div className={`${selected ? "lg:mt-10" : "mt-10"} grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]`}>
         {list.length === 0 ? (
-          <div className="mt-4">
+          <div className={selected ? "max-lg:hidden" : ""}>
             <EmptyHint title="没有同时满足的帕鲁。" body="去掉一个属性，或把工作适性降回 1 级。编号可以只打 12 这种数字。" />
           </div>
         ) : (
           <ListFrame
+            ref={listRef}
+            className={selected ? "max-lg:hidden" : ""}
             columns="grid-cols-[minmax(0,1fr)_4.5rem] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_4.5rem]"
             header={
               <>
@@ -293,7 +287,6 @@ export function DexView({
               ))}
           </ListFrame>
         )}
-      </div>
       <div ref={detailRef} className={`${selected ? "" : "hidden lg:block"} snap-y snap-proximity lg:sticky lg:top-0 lg:z-10 lg:h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] lg:max-h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] lg:self-start lg:overflow-y-auto`}>
         {selected ? (
           <DexDetail
@@ -309,6 +302,7 @@ export function DexView({
         )}
       </div>
     </div>
+    </>
   );
 }
 
@@ -473,8 +467,7 @@ type SharedBox = { x: number; y: number; w: number; h: number };
 type SharedMove = {
   id: string;
   dir: "open" | "close";
-  avatar: SharedBox;
-  name: SharedBox;
+  from: SharedBox;
   anchorY: number;
 };
 
@@ -489,38 +482,45 @@ function boxOf(el: HTMLElement): SharedBox {
 
 function pinSharedRow(list: HTMLElement | null, id: string, scrollTop: number) {
   const ul = list?.querySelector("ul");
-  if (ul) ul.scrollTop = scrollTop;
   const avatar = list?.querySelector<HTMLElement>(`[data-shared-avatar="${CSS.escape(id)}"]`);
   const row = avatar?.closest("li");
-  if (!row) return;
+  if (ul && row) {
+    ul.scrollTop += row.getBoundingClientRect().top - ul.getBoundingClientRect().top;
+  } else if (ul) {
+    ul.scrollTop = scrollTop;
+  }
+  const frame = ul?.parentElement;
+  if (!frame) return;
   const tabs = document.querySelector<HTMLElement>('[aria-label="帕鲁工具"]');
   const panel = document.querySelector<HTMLElement>('[role="tabpanel"]');
-  const limit = (tabs?.getBoundingClientRect().bottom ?? 0) + 8;
-  const delta = row.getBoundingClientRect().top - limit;
+  const limit = tabs?.getBoundingClientRect().bottom ?? 0;
+  const delta = frame.getBoundingClientRect().top - limit;
   if (panel && Math.abs(delta) > 1) panel.scrollTop += delta;
 }
 
-function flyShared(root: HTMLElement, source: HTMLElement, from: SharedBox, to: SharedBox) {
-  const fly = source.cloneNode(true) as HTMLElement;
-  fly.removeAttribute("data-shared-avatar");
-  fly.removeAttribute("data-shared-name");
+function flyAvatar(root: HTMLElement, img: HTMLImageElement, from: SharedBox, to: SharedBox) {
+  const fly = document.createElement("img");
+  fly.src = img.currentSrc || img.src;
+  fly.alt = "";
+  fly.width = Math.round(from.w);
+  fly.height = Math.round(from.h);
   fly.style.position = "fixed";
   fly.style.left = `${from.x}px`;
   fly.style.top = `${from.y}px`;
   fly.style.width = `${from.w}px`;
   fly.style.height = `${from.h}px`;
+  fly.style.objectFit = "cover";
+  fly.style.borderRadius = "8px";
   fly.style.margin = "0";
   fly.style.zIndex = "20";
   fly.style.pointerEvents = "none";
-  fly.style.visibility = "visible";
   fly.style.transformOrigin = "0 0";
   fly.style.transition = "none";
   root.appendChild(fly);
-  const sx = from.w === 0 ? 1 : to.w / from.w;
-  const sy = from.h === 0 ? 1 : to.h / from.h;
+  const scale = from.w === 0 ? 1 : to.w / from.w;
   requestAnimationFrame(() => {
     fly.style.transition = "transform 250ms cubic-bezier(.16, 1, .3, 1)";
-    fly.style.transform = `translate(${to.x - from.x}px, ${to.y - from.y}px) scale(${sx}, ${sy})`;
+    fly.style.transform = `translate(${to.x - from.x}px, ${to.y - from.y}px) scale(${scale})`;
   });
   return fly;
 }

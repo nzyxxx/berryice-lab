@@ -7,7 +7,7 @@ import { elementLabel, palLabel, palTable } from "@/lib/palworld/table";
 import { WORK_ICON, WORK_JOBS } from "@/lib/palworld/work";
 import type { PalRecord } from "@/lib/palworld/types";
 import { Check } from "lucide-react";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const pressEase =
   "pal-press origin-center transition-[transform,scale,box-shadow,background-color,color,border-color,filter] duration-200 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none";
@@ -265,8 +265,9 @@ export function FilterGroup({
   );
 }
 
-/** 列名在滚动盒外面。滚动时把 scrollTop 收到整行上，避免列名下沿切到半行。 */
-export function ListFrame({ columns, header, children }: { columns: string; header: ReactNode; children: ReactNode }) {
+/** 列名在滚动盒外面。这一层本身是滚动容器里的粘性格子，上沿才能吸在工具标签下面。 */
+export const ListFrame = forwardRef<HTMLDivElement, { columns: string; header: ReactNode; children: ReactNode; className?: string }>(
+  function ListFrame({ columns, header, children, className }, ref) {
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     const ul = listRef.current;
@@ -298,19 +299,17 @@ export function ListFrame({ columns, header, children }: { columns: string; head
     return () => ul.removeEventListener("scroll", align);
   }, []);
   return (
-    <>
-      <div className="h-10" aria-hidden />
-      <div
-        className="sticky top-0 z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas"
-      >
-        <div className={`grid shrink-0 gap-3 border-b border-lab-hairline px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${columns}`}>{header}</div>
-        <ul ref={listRef} className="relative min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain [&>li]:snap-start">
-          {children}
-        </ul>
-      </div>
-    </>
+    <div
+      ref={ref}
+      className={`sticky top-0 z-10 flex h-[calc(100dvh-var(--lab-header-bottom)-var(--pal-tool-tabs))] min-h-0 flex-col self-start overflow-hidden rounded-2xl border border-lab-hairline bg-lab-canvas ${className ?? ""}`}
+    >
+      <div className={`grid shrink-0 gap-3 border-b border-lab-hairline px-3 py-2 text-[11px] tracking-[0.18em] text-lab-ink-subtle ${columns}`}>{header}</div>
+      <ul ref={listRef} className="relative min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain [&>li]:snap-start">
+        {children}
+      </ul>
+    </div>
   );
-}
+});
 
 export function ResultMeter({
   shown,

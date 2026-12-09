@@ -151,6 +151,8 @@ export function PassiveView({
           <EmptyHint title="没有这样的词条。" body="换个效果，或点「没有数字」，看说明还在、百分比没解析出来的条目。" />
         </div>
       ) : (
+        <>
+        <div className="h-10" aria-hidden />
         <ListFrame
           columns="grid-cols-[minmax(0,1fr)_4.5rem]"
           header={
@@ -182,6 +184,7 @@ export function PassiveView({
               </li>
             ))}
         </ListFrame>
+        </>
       )}
     </div>
   );

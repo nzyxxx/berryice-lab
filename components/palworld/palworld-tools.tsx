@@ -160,7 +160,7 @@ export function PalworldTools({ initial }: { initial: ToolInitial }) {
         </ChipTrack>
       </div>
 
-      <div className={`mt-4 ${belowToolTabsBoxClass}`} style={belowToolTabsBoxStyle} role="tabpanel">
+      <div className={`mt-3.5 ${belowToolTabsBoxClass}`} style={belowToolTabsBoxStyle} role="tabpanel">
         {tab === "dex" ? (
           <DexView
             focusId={focusId}
