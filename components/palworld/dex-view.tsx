@@ -67,7 +67,13 @@ export function DexView({
       return;
     }
     avatar.style.visibility = "hidden";
-    const fly = flyAvatar(host, img, move.from, boxOf(img));
+    const slot = boxOf(img);
+    const from = flightStart(
+      move.from,
+      slot,
+      move.dir === "open" && detailRef.current ? openSafe(detailRef.current, slot) : listRef.current ? closeSafe(listRef.current, avatar, slot) : null,
+    );
+    const fly = flyAvatar(host, img, from, slot);
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -469,6 +475,58 @@ type SharedMove = {
 function boxOf(el: HTMLElement): SharedBox {
   const rect = el.getBoundingClientRect();
   return { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
+}
+
+type FlightSafe = { top: number; left: number; right: number; bottom: number };
+
+function flightStart(from: SharedBox, slot: SharedBox, safe: FlightSafe | null): SharedBox {
+  if (!safe || safe.right - safe.left < slot.w || safe.bottom - safe.top < slot.h) {
+    return { x: slot.x, y: slot.y, w: slot.w, h: slot.h };
+  }
+  const inside =
+    from.x >= safe.left - 0.5 &&
+    from.y >= safe.top - 0.5 &&
+    from.x + from.w <= safe.right + 0.5 &&
+    from.y + from.h <= safe.bottom + 0.5;
+  if (inside) return from;
+  const size = Math.min(from.w, from.h, safe.right - safe.left, safe.bottom - safe.top);
+  let x = slot.x;
+  let y = slot.y;
+  if (x + size > safe.right) x = safe.right - size;
+  if (y + size > safe.bottom) y = safe.bottom - size;
+  if (x < safe.left) x = safe.left;
+  if (y < safe.top) y = safe.top;
+  return { x, y, w: size, h: size };
+}
+
+function openSafe(scope: HTMLElement, slot: SharedBox): FlightSafe | null {
+  const card = scope.querySelector("article");
+  if (!card) return null;
+  const box = card.getBoundingClientRect();
+  const back = [...scope.querySelectorAll("button")].find((el) => (el.textContent || "").includes("返回列表"));
+  const backBottom = back?.getBoundingClientRect().bottom ?? box.top;
+  return {
+    top: Math.max(box.top + Math.max(slot.y - box.top, 0), backBottom),
+    left: box.left + Math.max(slot.x - box.left, 0),
+    right: box.right - 8,
+    bottom: box.bottom - 8,
+  };
+}
+
+function closeSafe(list: HTMLElement, avatar: HTMLElement, slot: SharedBox): FlightSafe {
+  const tabs = document.querySelector('[aria-label="帕鲁工具"]');
+  const frame = list.getBoundingClientRect();
+  const hero = document.querySelector("h1")?.parentElement?.getBoundingClientRect().bottom ?? 0;
+  const row = avatar.closest("li");
+  const nextTop = row?.nextElementSibling?.getBoundingClientRect().top ?? frame.bottom;
+  const wu = row ? [...row.querySelectorAll("span")].find((el) => el.textContent.trim() === "无") : null;
+  const wuLeft = wu?.getBoundingClientRect().left;
+  return {
+    top: Math.max(tabs?.getBoundingClientRect().bottom ?? frame.top, frame.top, hero),
+    left: Math.min(slot.x, 8),
+    right: wuLeft != null ? wuLeft - 2 : slot.x + slot.w,
+    bottom: Math.min(nextTop - 1, frame.bottom),
+  };
 }
 
 function pinSharedRow(list: HTMLElement | null, id: string, scrollTop: number) {
