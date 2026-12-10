@@ -71,7 +71,7 @@ export function DexView({
     const from = flightStart(
       move.from,
       slot,
-      move.dir === "open" && detailRef.current ? openSafe(detailRef.current, slot) : listRef.current ? closeSafe(listRef.current, avatar, slot) : null,
+      move.dir === "open" && detailRef.current ? openSafe(detailRef.current, slot) : slotBox(slot),
     );
     const fly = flyAvatar(host, img, from, slot);
     let finished = false;
@@ -513,20 +513,8 @@ function openSafe(scope: HTMLElement, slot: SharedBox): FlightSafe | null {
   };
 }
 
-function closeSafe(list: HTMLElement, avatar: HTMLElement, slot: SharedBox): FlightSafe {
-  const tabs = document.querySelector('[aria-label="帕鲁工具"]');
-  const frame = list.getBoundingClientRect();
-  const hero = document.querySelector("h1")?.parentElement?.getBoundingClientRect().bottom ?? 0;
-  const row = avatar.closest("li");
-  const nextTop = row?.nextElementSibling?.getBoundingClientRect().top ?? frame.bottom;
-  const wu = row ? [...row.querySelectorAll("span")].find((el) => el.textContent.trim() === "无") : null;
-  const wuLeft = wu?.getBoundingClientRect().left;
-  return {
-    top: Math.max(tabs?.getBoundingClientRect().bottom ?? frame.top, frame.top, hero),
-    left: Math.min(slot.x, 8),
-    right: wuLeft != null ? wuLeft - 2 : slot.x + slot.w,
-    bottom: Math.min(nextTop - 1, frame.bottom),
-  };
+function slotBox(slot: SharedBox): FlightSafe {
+  return { top: slot.y, left: slot.x, right: slot.x + slot.w, bottom: slot.y + slot.h };
 }
 
 function pinSharedRow(list: HTMLElement | null, id: string, scrollTop: number) {
