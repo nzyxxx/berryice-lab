@@ -48,11 +48,11 @@ export default async function GameEntryPage({ params }: PageProps) {
       <PageShell backHref={backHref} backLabel={game ? `回到${game.title}` : "回到待整理"}>
       <PageContainer className="w-full min-w-0 max-w-[40rem]">
       <article className="min-w-0 max-w-full">
-        <p className="text-[11px] tracking-[0.18em] text-lab-primary">
+        <p className="text-[11px] tracking-normal text-lab-primary">
           {gameKindLabel(entry.kind)}
-          {version ? ` · 版本 ${version}` : ""}
+          {version ? <span className="tabular-nums"> · 版本 {version}</span> : null}
         </p>
-        <h1 className="mt-3 text-balance text-[1.75rem] font-semibold leading-[1.22] tracking-tight text-lab-ink">
+        <h1 className="text-cn-title mt-3 text-balance text-[1.75rem] font-semibold leading-[1.12] text-lab-ink">
           {entry.title}
         </h1>
         {entry.summary ? (

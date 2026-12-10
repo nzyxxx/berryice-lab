@@ -4,7 +4,7 @@ import { PageShell } from "@/components/lab/page-shell";
 import { WikiEmpty } from "@/components/wiki/wiki-empty";
 import { WikiNoteRow } from "@/components/wiki/wiki-note-row";
 import { listWikiNotes } from "@/lib/content/wiki-store";
-import { publicWikiNotes } from "@/lib/games/knowledge";
+import { libraryWikiNotes } from "@/lib/games/knowledge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
@@ -12,13 +12,13 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "知识库",
-  description: "Bear 收录进 BerryIce 的笔记。",
+  description: "收录进来的笔记。",
 };
 
 export default async function WikiPage() {
   // 文件是运行时写的。不在这里挡住的话，构建会把当时的目录烤进静态页。
   await connection();
-  const notes = publicWikiNotes(await listWikiNotes());
+  const notes = libraryWikiNotes(await listWikiNotes());
 
   return (
     <PageShell>
@@ -26,7 +26,7 @@ export default async function WikiPage() {
         <SectionZone index="01" label="Brief">
           <h1 className="text-display-section text-balance">知识库</h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-lab-ink-muted">
-            Bear 收录进来的笔记。
+            收录进来的笔记。
           </p>
         </SectionZone>
 

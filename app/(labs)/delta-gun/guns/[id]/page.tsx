@@ -6,7 +6,7 @@ import { Panel } from "@/components/lab/module-card";
 import { PageContainer } from "@/components/lab/page-container";
 import { Button } from "@/components/ui/button";
 import { getGunById, getGuns } from "@/lib/data/guns";
-import { weaponTypeLabel } from "@/lib/delta-gun/weapon-utils";
+import { gunArtwork, weaponTypeLabel } from "@/lib/delta-gun/weapon-utils";
 import { ArrowLeft, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -49,14 +49,15 @@ export default async function GunDetailPage({ params }: PageProps) {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
           <div className="flex shrink-0 flex-col items-center gap-4 lg:w-72">
             <div className="relative flex w-full max-w-xs items-center justify-center rounded-xl border border-lab-hairline bg-lab-canvas/60 p-8">
-              {gun.imageUrl ? (
+              {gunArtwork(gun) ? (
                 <Image
-                  src={gun.imageUrl}
+                  src={gunArtwork(gun)!}
                   alt={gun.name}
                   width={280}
                   height={120}
                   className="h-auto max-h-32 w-full object-contain"
                   unoptimized
+                  referrerPolicy="no-referrer"
                   priority
                 />
               ) : (
@@ -71,7 +72,7 @@ export default async function GunDetailPage({ params }: PageProps) {
             <WeaponPortrait
               name={gun.name}
               type={gun.type}
-              imageUrl={gun.thumbUrl}
+              imageUrl={gunArtwork(gun)}
               size="md"
               className="lg:hidden"
             />

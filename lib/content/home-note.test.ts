@@ -20,12 +20,21 @@ test("a short sentence stays whole", () => {
 
 test("the homepage does not explain the build to visitors", () => {
   const source = readFileSync(new URL("../../components/preview/media-gallery.tsx", import.meta.url), "utf8");
+  const stage = readFileSync(new URL("../../components/preview/home-figure-stage.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /不是新画的封面|三套动画|原图还没|笔记 ·|还没有文章/);
   assert.match(source, /最新动态/);
-  assert.match(source, /idle-candd-24-still-hi2\.webp/);
+  assert.doesNotMatch(source, /<Tilt>/);
+  assert.match(stage, /home-neo-chinese-v1\.webp/);
+  assert.doesNotMatch(stage, /three|canvas|OrbitControls|拖动旋转|home-neo-chinese-v2\.glb/);
+  assert.doesNotMatch(stage, /<Tilt>/);
   assert.match(source, /\/dafeiyu\?character=xiaomei/);
-  assert.doesNotMatch(source, /awm\.webp/);
-  assert.doesNotMatch(source, /idle-candd-24\.webp/);
-  assert.match(source, /h-auto w-full object-contain/);
-  assert.doesNotMatch(source, /h-44|object-fill|scale-y-/);
+  assert.match(source, /<Magnetic/);
+  assert.match(stage, /draggable=\{false\}/);
+  assert.match(stage, /pointer-events-none/);
+  assert.doesNotMatch(source + stage, /awm\.webp/);
+  assert.doesNotMatch(source + stage, /idle-candd-24\.webp/);
+  assert.match(stage, /object-contain/);
+  assert.match(stage, /max-h-64/);
+  assert.match(stage, /lg:max-h-\[52vh\]/);
+  assert.doesNotMatch(stage, /h-44|object-fill|scale-y-/);
 });

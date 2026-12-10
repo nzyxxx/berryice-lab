@@ -273,7 +273,8 @@ test("游戏页缺失返回 404，草稿不会出现在公开路由", { timeout:
     assert.equal(ready, true, logs.slice(-8).join("").slice(-500));
 
     const routes: { path: string; status: number; present: string[]; absent: string[] }[] = [
-      { path: "/wiki", status: 200, present: [OLD, PUBLIC], absent: [DRAFT, UNKNOWN] },
+      { path: "/wiki", status: 200, present: [OLD], absent: [DRAFT, UNKNOWN, PUBLIC] },
+      { path: "/writing", status: 200, present: [PUBLIC], absent: [DRAFT, UNKNOWN] },
       { path: "/wiki/fixture-draft-hidden", status: 200, present: [], absent: [DRAFT] },
       { path: "/", status: 200, present: [OLD], absent: [DRAFT, UNKNOWN] },
       { path: "/preview/gallery", status: 200, present: [], absent: [DRAFT, UNKNOWN] },

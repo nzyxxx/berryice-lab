@@ -432,7 +432,7 @@ export function GlassRing({ cards, label }: { cards: RingCard[]; label?: string 
                     )}
                   >
                     {card.imageUrl ? (
-                      <img src={card.imageUrl} alt="" draggable={false} className={cn("w-full shrink-0 object-contain px-3 pt-3", open ? "h-16" : "h-32")} />
+                      <img src={card.imageUrl} alt="" draggable={false} referrerPolicy="no-referrer" className={cn("w-full shrink-0 object-contain px-3 pt-3", open ? "h-16" : "h-32")} />
                     ) : (
                       <div className="h-8 shrink-0" />
                     )}

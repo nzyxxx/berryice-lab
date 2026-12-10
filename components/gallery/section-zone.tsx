@@ -40,7 +40,7 @@ export function SectionZone({
       {title ? (
         <Heading
           className={cn(
-            "mt-2 font-semibold tracking-tight text-lab-ink",
+            "mt-2 font-semibold tracking-normal text-lab-ink",
             titleClassName ??
               (headingLevel === "h1" ? "text-2xl md:text-3xl" : "text-xl md:text-2xl")
           )}

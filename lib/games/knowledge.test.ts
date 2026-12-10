@@ -35,12 +35,28 @@ function entry(slug: string, gameId: string, title: string, extra: Record<string
   };
 }
 
-test("公开游戏是三角洲和幻兽帕鲁，帕鲁没有工具页", () => {
+test("公开游戏是三角洲和幻兽帕鲁，帕鲁工具留在游戏分区", () => {
   assert.deepEqual(
     PUBLIC_GAMES.map((game) => game.id),
     ["delta", "palworld"]
   );
-  assert.deepEqual(PUBLIC_GAMES.find((game) => game.id === "palworld")?.tools, []);
+  const palworldTools = PUBLIC_GAMES.find((game) => game.id === "palworld")?.tools ?? [];
+  assert.deepEqual(
+    palworldTools.map((tool) => tool.href),
+    [
+      "/games/palworld/tools",
+      "/games/palworld/tools?tab=dex",
+      "/games/palworld/tools?tab=compare",
+      "/games/palworld/tools?tab=breed",
+      "/games/palworld/tools?tab=passive",
+      "/games/palworld/tools?tab=build",
+      "/games/palworld/tools?tab=base",
+    ]
+  );
+  assert.equal(
+    palworldTools.every((tool) => tool.href.startsWith("/games/palworld")),
+    true
+  );
   const accepted = prepareGameWrite(
     {
       slug: "20261119-palworld-party-and-base",

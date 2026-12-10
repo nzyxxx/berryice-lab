@@ -74,7 +74,10 @@
 
 :root {
   color-scheme: light;
-  --lab-canvas: #f6f2f8;
+  /* 顶栏 h-14 加 1px 底边。帕鲁工具标签条高度含玻璃边，列表表头和桌面详情都从它下面起算。 */
+  --lab-header-bottom: 57px;
+  --pal-tool-tabs: 3.25rem;
+  --lab-canvas: #f5f7fa;
   --lab-atmosphere:
     radial-gradient(ellipse 70% 46% at 10% -12%, color-mix(in oklab, var(--lab-accent-glow) 18%, transparent), transparent 60%),
     radial-gradient(ellipse 52% 38% at 96% -6%, color-mix(in oklab, var(--lab-primary) 16%, transparent), transparent 62%);
@@ -85,8 +88,8 @@
   --lab-hairline-strong: #c2c8d6;
   --lab-ink: #0f1218;
   --lab-ink-muted: #3a4050;
-  --lab-ink-subtle: #667085;
-  --lab-ink-tertiary: #98a2b3;
+  --lab-ink-subtle: #4e596b;
+  --lab-ink-tertiary: #52606e;
   --lab-primary: #0284c7;
   --lab-primary-hover: #0369a1;
   --lab-accent-glow: #7c3aed;
@@ -135,7 +138,7 @@
 
 .dark {
   color-scheme: dark;
-  --lab-canvas: #0c0a11;
+  --lab-canvas: #101216;
   --lab-atmosphere:
     radial-gradient(ellipse 62% 42% at 16% -14%, color-mix(in oklab, var(--lab-accent-glow) 32%, transparent), transparent 64%),
     radial-gradient(ellipse 40% 32% at 90% 0%, color-mix(in oklab, var(--lab-primary) 20%, transparent), transparent 66%);
@@ -207,10 +210,29 @@
 
 @layer utilities {
   .text-display-hero {
-    @apply text-[2.75rem] font-semibold tracking-[-0.03em] text-lab-ink md:text-[3.75rem] md:leading-[1.05];
+    @apply text-[2.75rem] font-semibold leading-[1.12] tracking-normal text-lab-ink md:text-[3.75rem];
+    text-wrap: balance;
+    letter-spacing: 0;
+  }
+  @supports (text-box-trim: trim-both) {
+    .text-display-hero {
+      text-box: trim-both cap alphabetic;
+    }
   }
   .text-display-section {
-    @apply text-[2rem] font-semibold tracking-[-0.025em] text-lab-ink md:text-[2.5rem] md:leading-[1.12];
+    @apply text-[2rem] font-semibold leading-[1.12] tracking-normal text-lab-ink md:text-[2.5rem];
+    text-wrap: balance;
+    letter-spacing: 0;
+  }
+  .text-cn-title {
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  @supports (text-box-trim: trim-both) {
+    .text-display-section,
+    .text-cn-title {
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   .text-gradient-hero {
@@ -339,7 +361,7 @@
    一用上全站的雨幕、闪电、点击脉冲就会跟着页面滚动而不是钉在视口。 */
 @keyframes page-in {
   from {
-    opacity: 0.4;
+    opacity: 0.62;
   }
   to {
     opacity: 1;
@@ -413,7 +435,7 @@
 /* 不写 fill-mode: both —— 那会让元素在动画排队期间停在 opacity:0，
    等于把刚去掉的白屏又请回来。默认 fill 下第一帧就已经在插值。 */
 .animate-page-in {
-  animation: page-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: page-in 200ms ease-out;
 }
 
 /* 预览页入场只动位移。不要从 opacity:0 起，否则首屏会先空一拍。 */
@@ -499,7 +521,6 @@
    两条动画分别只碰 transform 和 opacity，都留在合成线程上。 */
 .animate-rain-layer {
   animation: rain-fall var(--rain-fall) linear infinite;
-  will-change: transform;
 }
 
 .rain-paused .animate-rain-layer,
@@ -533,6 +554,719 @@
   }
 }
 
+/* 栏目卡片不依赖 Tailwind 的 hover 媒体查询，键盘和触控按下也能看到同一套变化。 */
+a.channel-card:hover .channel-title,
+a.channel-card:focus-visible .channel-title,
+a.channel-card:active .channel-title,
+a.channel-card:hover .channel-icon,
+a.channel-card:focus-visible .channel-icon,
+a.channel-card:active .channel-icon {
+  color: var(--lab-primary);
+}
+a.channel-card:hover .channel-desc,
+a.channel-card:focus-visible .channel-desc,
+a.channel-card:active .channel-desc {
+  color: var(--lab-ink);
+}
+a.channel-card:hover .channel-line,
+a.channel-card:focus-visible .channel-line,
+a.channel-card:active .channel-line {
+  transform: scaleX(1);
+}
+a.channel-card:hover .channel-arrow,
+a.channel-card:focus-visible .channel-arrow {
+  transform: translateX(0.25rem);
+}
+a.channel-card {
+  -webkit-backdrop-filter: blur(8px) saturate(1.35);
+  backdrop-filter: blur(8px) saturate(1.35);
+}
+@media (pointer: fine) {
+  a.channel-card:hover,
+  a.channel-card:focus-visible {
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+  }
+}
+a.channel-card:hover,
+a.channel-card:focus-visible {
+  transform: translateY(-0.25rem);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--lab-primary) 35%, transparent),
+    0 16px 36px -18px color-mix(in srgb, var(--lab-primary) 45%, transparent);
+}
+a.channel-card:active {
+  transform: translateY(0) scale(0.98);
+}
+a.channel-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+a.channel-card > * {
+  position: relative;
+  z-index: 1;
+}
+@media (pointer: fine) {
+  a.channel-card[data-lit="true"]:hover::after {
+    opacity: 1;
+    background: radial-gradient(
+      140px circle at var(--spot-x, 50%) var(--spot-y, 30%),
+      color-mix(in srgb, var(--lab-primary) 42%, transparent),
+      transparent 68%
+    );
+  }
+}
+a.channel-card:focus-visible::after {
+  opacity: 1;
+  background: radial-gradient(
+    140px circle at 50% 30%,
+    color-mix(in srgb, var(--lab-primary) 42%, transparent),
+    transparent 68%
+  );
+}
+.spotlight-pad[data-lit="true"] {
+  background-color: var(--lab-surface-1);
+  background-image: radial-gradient(
+    80px circle at var(--spot-x, 50%) var(--spot-y, 30%),
+    color-mix(in srgb, var(--lab-primary) 55%, transparent),
+    transparent 70%
+  );
+}
+.motion-tilt-card {
+  transform: translateZ(36px);
+  box-shadow:
+    0 22px 30px -16px rgba(15, 18, 24, 0.45),
+    0 0 0 1px rgba(2, 132, 199, 0.16);
+}
+.motion-tilt-shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90px circle at var(--tilt-x, 50%) var(--tilt-y, 24%), rgba(186, 230, 253, 0.72), transparent 68%);
+  pointer-events: none;
+}
+.dark .motion-tilt-card {
+  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.72);
+}
+.dark .motion-tilt-shine {
+  background: radial-gradient(90px circle at var(--tilt-x, 50%) var(--tilt-y, 24%), rgba(125, 211, 252, 0.35), transparent 70%);
+}
+.motion-lift {
+  transition: translate 200ms ease-out, box-shadow 200ms ease-out;
+}
+.motion-lift:hover,
+.motion-lift:focus-visible {
+  translate: 0 -4px;
+  box-shadow: 0 12px 20px -16px rgba(15, 18, 24, 0.4);
+}
+.motion-parallax-far,
+.motion-parallax-near {
+  animation: motion-parallax linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 50%;
+}
+.motion-parallax-far { --parallax: 10px; }
+.motion-parallax-near { --parallax: 28px; }
+@keyframes motion-parallax {
+  to { translate: 0 var(--parallax); }
+}
+
+@property --beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.channel-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--beam), transparent 0 74%, var(--lab-primary) 86%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (pointer: fine) {
+  a.channel-card:hover .channel-beam,
+  a.channel-card:focus-visible .channel-beam {
+    opacity: 1;
+    animation: beam-spin 2.6s linear infinite;
+  }
+}
+@keyframes beam-spin {
+  to { --beam: 360deg; }
+}
+
+.stagger-item.is-in {
+  animation: stagger-in 280ms ease-out;
+}
+@keyframes stagger-in {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item,
+  .stagger-item.is-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.portrait-still {
+  /* 新图上下透明边约 10%，左右约 23%。取景停在边距里面，双丸子和鞋底不被切掉。 */
+  object-view-box: inset(6% 18% 6% 18%);
+  filter: drop-shadow(0 16px 14px rgba(8, 6, 16, 0.32));
+}
+
+.vitrine {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: 18rem;
+  overflow: hidden;
+  padding: 2.4rem 0.7rem 1.6rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(186, 230, 253, 0.95);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  transition: background 280ms ease-out, border-color 280ms ease-out, box-shadow 280ms ease-out;
+}
+.dark .vitrine {
+  border-color: rgba(125, 211, 252, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 36%),
+    rgba(16, 18, 22, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px -26px rgba(0, 0, 0, 0.7);
+}
+.vitrine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 58% 32% at 50% 0%, rgba(186, 230, 253, 0.28), transparent 72%);
+  translate: calc(var(--para-x, 0) * -10px) calc(var(--para-y, 0) * -8px);
+  transition: background 320ms ease-out;
+}
+.dark .vitrine::before {
+  background: radial-gradient(ellipse 70% 50% at 50% -6%, rgba(56, 189, 248, 0.32), transparent 68%);
+}
+.vitrine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    150px circle at var(--spot-x, 50%) var(--spot-y, 18%),
+    rgba(255, 255, 255, 0.28),
+    transparent 68%
+  );
+  transition: opacity 200ms ease-out;
+}
+@media (pointer: fine) {
+  .vitrine[data-lit="true"]::after {
+    opacity: 1;
+  }
+}
+.vitrine .portrait-still {
+  filter: drop-shadow(0 12px 8px rgba(8, 6, 16, 0.22));
+  -webkit-user-drag: none;
+  translate: calc(var(--para-x, 0) * 6px) calc(var(--para-y, 0) * 4px);
+}
+.vitrine-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+.vitrine-glass.is-live {
+  opacity: 1;
+}
+.vitrine.is-glass .vitrine-rain,
+.vitrine.is-glass .vitrine-motes {
+  opacity: 0;
+  animation: none;
+}
+.vitrine-placard {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(14, 165, 233, 0.55);
+}
+.dark .vitrine-placard {
+  color: rgba(125, 211, 252, 0.42);
+}
+.vitrine-plinth {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 1.15rem;
+  z-index: 0;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.55), transparent 72%);
+  filter: blur(1px);
+  pointer-events: none;
+  transition: background 320ms ease-out;
+}
+.dark .vitrine-plinth {
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.38), transparent 72%);
+}
+.vitrine-rain,
+.vitrine-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+.vitrine-rain {
+  background-image: repeating-linear-gradient(
+    98deg,
+    transparent 0 14px,
+    rgba(186, 230, 253, 0.28) 15px,
+    transparent 16px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+  animation: vitrine-rain 1.6s linear infinite;
+}
+.dark .vitrine-rain {
+  opacity: 0.7;
+}
+.vitrine-motes {
+  opacity: 0.85;
+  background-image:
+    radial-gradient(circle at 22% 72%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 68% 38%, rgba(186, 230, 253, 0.95) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 84% 76%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.5px);
+  animation: vitrine-drift 8s ease-in-out infinite alternate;
+}
+.dark .vitrine-motes {
+  opacity: 0;
+}
+@keyframes vitrine-rain {
+  to { transform: translateY(18px); }
+}
+@keyframes vitrine-drift {
+  to { transform: translateY(-10px); }
+}
+@media (min-width: 1024px) {
+  .vitrine {
+    min-height: min(52vh, 36rem);
+    padding: 2.75rem 1rem 1.75rem;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .vitrine {
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .dark .vitrine {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .vitrine::before,
+  .vitrine::after,
+  .vitrine-placard,
+  .vitrine-rain,
+  .vitrine-motes,
+  .vitrine-glass {
+    display: none;
+  }
+  .vitrine-plinth {
+    bottom: 0.1rem;
+    height: 8px;
+    opacity: 0.55;
+  }
+  .vitrine .portrait-still {
+    width: 100%;
+    max-height: 22rem;
+    translate: none;
+  }
+}
+
+.hero-wash {
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  width: 100vw;
+  height: min(46rem, 78vh);
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  background: radial-gradient(ellipse 72% 58% at 28% -8%, color-mix(in srgb, var(--lab-primary) 18%, transparent), transparent 72%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 24%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 24%, transparent 100%);
+}
+
+/* 首页气候只留一处青色。紫色光晕留在其它页的 --lab-atmosphere。 */
+.home-atmosphere {
+  background-image: radial-gradient(ellipse 64% 42% at 22% -12%, color-mix(in oklab, var(--lab-primary) 14%, transparent), transparent 70%);
+}
+
+.home-card {
+  background:
+    radial-gradient(140px 90px at 100% 0%, rgba(224, 242, 254, 0.45), transparent 70%),
+    #ffffff;
+  border: 1px solid #e3e6ee;
+  box-shadow: 0 1px 2px rgba(15, 18, 24, 0.05), inset 0 1px 0 #ffffff;
+  transition: border-color 240ms ease-out, box-shadow 240ms ease-out, background-color 240ms ease-out;
+}
+.home-card-lead {
+  background:
+    radial-gradient(220px 140px at 0% 0%, rgba(186, 230, 253, 0.42), transparent 64%),
+    radial-gradient(180px 110px at 100% 0%, rgba(224, 242, 254, 0.55), transparent 68%),
+    linear-gradient(#ffffff, #f7fbfe);
+}
+.home-card:hover,
+.home-card:focus-visible {
+  border-color: color-mix(in srgb, var(--lab-primary) 48%, #d7eaf6);
+  background:
+    radial-gradient(220px 140px at 0% 0%, rgba(186, 230, 253, 0.55), transparent 66%),
+    #ffffff;
+  box-shadow: 0 12px 24px -18px rgba(3, 105, 161, 0.28), inset 0 1px 0 #ffffff;
+}
+.home-card-lead:hover,
+.home-card-lead:focus-visible {
+  background:
+    radial-gradient(240px 150px at 0% 0%, rgba(186, 230, 253, 0.62), transparent 64%),
+    radial-gradient(180px 110px at 100% 0%, rgba(224, 242, 254, 0.45), transparent 70%),
+    linear-gradient(#ffffff, #f4faff);
+}
+.home-card-badge {
+  border-color: rgba(2, 132, 199, 0.28);
+  background: linear-gradient(165deg, #f7fbff, #e5f4ff);
+  color: #0369a1;
+}
+.home-card-arrow,
+.home-card-meta {
+  color: #0369a1;
+}
+.dark .home-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 32%),
+    color-mix(in srgb, var(--lab-ink) 4%, var(--lab-canvas));
+  border-color: var(--lab-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    border-color 240ms ease-out,
+    box-shadow 240ms ease-out,
+    translate 200ms ease-out;
+}
+.dark .home-card-lead {
+  background:
+    radial-gradient(200px 130px at 0% 0%, rgba(56, 189, 248, 0.1), transparent 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 34%),
+    color-mix(in srgb, var(--lab-ink) 4%, var(--lab-canvas));
+}
+.dark .home-card::before,
+.dark .home-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+.dark .home-card::after {
+  z-index: 0;
+  background: radial-gradient(
+    180px circle at var(--spot-x, 50%) var(--spot-y, 30%),
+    rgba(56, 189, 248, 0.16),
+    transparent 68%
+  );
+}
+.dark .home-card::before {
+  z-index: 3;
+  padding: 1px;
+  background: radial-gradient(
+    140px circle at var(--spot-x, 50%) var(--spot-y, 30%),
+    rgba(125, 211, 252, 0.85),
+    transparent 46%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@media (pointer: fine) {
+  .dark .home-card[data-lit="true"]::before,
+  .dark .home-card[data-lit="true"]::after {
+    opacity: 1;
+  }
+  .dark .home-card:hover,
+  .dark .home-card:focus-visible {
+    translate: 0 -2px;
+    border-color: rgba(56, 189, 248, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 16px 28px -18px rgba(0, 0, 0, 0.78);
+  }
+  .dark .home-card-lead:hover,
+  .dark .home-card-lead:focus-visible {
+    background:
+      radial-gradient(210px 140px at 0% 0%, rgba(56, 189, 248, 0.16), transparent 68%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 34%),
+      color-mix(in srgb, var(--lab-ink) 5%, var(--lab-canvas));
+  }
+  .dark .home-card:hover .home-card-badge,
+  .dark .home-card:focus-visible .home-card-badge {
+    border-color: rgba(125, 211, 252, 0.5);
+    background: rgba(56, 189, 248, 0.16);
+    color: #e0f2fe;
+  }
+  .dark .home-card-lead:hover .home-card-sheen::after,
+  .dark .home-card-lead:focus-visible .home-card-sheen::after {
+    animation: home-card-sheen 720ms ease-out 1;
+  }
+}
+.dark .home-card > :not(.home-card-arrow):not(.home-card-sheen) {
+  position: relative;
+  z-index: 1;
+}
+.dark .home-card-badge {
+  border-color: rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out, color 200ms ease-out;
+}
+.dark .home-card-arrow {
+  z-index: 2;
+  color: rgba(125, 211, 252, 0.78);
+}
+.dark .home-card:hover .home-card-arrow,
+.dark .home-card:focus-visible .home-card-arrow {
+  color: #7dd3fc;
+}
+.dark .home-card-meta {
+  color: #7dd3fc;
+}
+.home-card-sheen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.95), transparent);
+  transform: translateX(-120%);
+}
+@keyframes home-card-sheen {
+  to { transform: translateX(120%); }
+}
+.writing-pill {
+  border-color: #d7e6f2;
+  background: #ffffff;
+  color: var(--lab-ink);
+}
+.writing-pill:hover,
+.writing-pill:focus-visible {
+  border-color: rgba(2, 132, 199, 0.4);
+}
+.writing-pill.is-current {
+  border-color: rgba(2, 132, 199, 0.28);
+  background: #e8f5ff;
+  color: #0369a1;
+}
+.dark .writing-pill {
+  border-color: var(--lab-hairline);
+  background: transparent;
+  color: var(--lab-ink);
+}
+.dark .writing-pill.is-current {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(14, 165, 233, 0.16);
+  color: #e0f2fe;
+}
+.index-row {
+  transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+.index-row:hover,
+.index-row:focus-within {
+  background: linear-gradient(90deg, rgba(224, 242, 254, 0.72), #ffffff 46%);
+  box-shadow: inset 2px 0 0 var(--lab-primary), 0 0 0 1px #d7ebf8;
+}
+.dark .index-row:hover,
+.dark .index-row:focus-within {
+  background: color-mix(in srgb, var(--lab-surface-3) 70%, transparent);
+  box-shadow: none;
+}
+.home-card-arrow {
+  transition: translate 200ms ease-out;
+}
+.home-card:hover .home-card-arrow,
+.home-card:focus-visible .home-card-arrow {
+  translate: 3px 0;
+}
+
+@keyframes home-reveal {
+  from {
+    opacity: 0.42;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.home-reveal {
+  animation: home-reveal 0.32s ease-out;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-reveal {
+      animation: home-reveal ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+      animation-duration: auto;
+    }
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, color-mix(in srgb, white 55%, transparent) 50%, transparent 68%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+@media (pointer: fine) {
+  .btn-shimmer:hover::after,
+  .btn-shimmer:focus-visible::after {
+    animation: shimmer-pass 640ms ease-out 1;
+  }
+}
+@keyframes shimmer-pass {
+  to { transform: translateX(130%); }
+}
+
+.nav-drawer {
+  animation: nav-spring 280ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+@keyframes nav-spring {
+  0% { transform: translateY(-10px) scale(0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-run 22s linear infinite;
+}
+.beam-demo {
+  opacity: 1;
+  animation: beam-spin 2.6s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee-run {
+  to { transform: translateX(-50%); }
+}
+
+.type-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--lab-primary);
+  vertical-align: text-bottom;
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+.ease-track > span {
+  display: block;
+  width: 2.5rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--lab-primary);
+}
+.ease-track.is-playing > span.ease-linear {
+  animation: ease-slide 900ms linear 1;
+}
+.ease-track.is-playing > span.ease-out {
+  animation: ease-slide 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+@keyframes ease-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(min(18rem, 60vw)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -540,6 +1274,46 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .marquee-track,
+  .type-caret,
+  .channel-beam,
+  .beam-demo {
+    animation: none !important;
+  }
+  .home-reveal {
+    animation: none !important;
+    translate: none !important;
+  }
+  .home-card-arrow,
+  .dark .home-card,
+  .dark .home-card:hover,
+  .dark .home-card:focus-visible {
+    translate: none !important;
+  }
+  .dark .home-card::before,
+  .dark .home-card::after,
+  .home-card-sheen::after {
+    opacity: 0 !important;
+    animation: none !important;
+  }
+  .vitrine::after {
+    opacity: 0 !important;
+  }
+  .vitrine-rain,
+  .vitrine-motes {
+    animation: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+  .marquee-track {
+    transform: none !important;
+  }
+  .type-caret {
+    opacity: 1 !important;
   }
 }
 
@@ -1839,5 +2613,16 @@ html.home-motion [data-reveal].is-shown {
   .xiaomei-prop-snack,
   .xiaomei-prop-umbrella {
     animation: none !important;
+  }
+}
+
+/* 帕鲁工具按下：0.96，松手到 1.01 再回 1。只这一处，不叠 ClickPulse。
+   首页主按钮仍是 DESIGN.md 的 scale(0.98)。 */
+.pal-press[data-press="down"] {
+  box-shadow: inset 0 2px 8px color-mix(in srgb, var(--lab-ink) 22%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pal-press[data-press="down"] {
+    box-shadow: none;
   }
 }

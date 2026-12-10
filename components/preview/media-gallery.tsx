@@ -1,49 +1,43 @@
-import { HomeChannels } from "@/components/preview/home-channels";
+import { Magnetic } from "@/components/lab/motion-play";
+import { HomeChannels, type HomeChannelFacts } from "@/components/preview/home-channels";
+import { HomeFigureStage } from "@/components/preview/home-figure-stage";
 import { HomeFeed } from "@/components/preview/home-feed";
+import { HomeReveal } from "@/components/preview/home-reveal";
 import type { HomeUpdate } from "@/lib/content/home-feed";
 import { profileConfig } from "@/lib/site-config";
 import Link from "next/link";
 
-// 1246×1661 按 640×853 静帧的身体占比补了透明边，人物像素没有缩放。
-// 带扩展名的静态图不走首页的 no-store，所以换新文件名，不覆盖已缓存的 hi。
-const PORTRAIT = {
-  src: "/characters/xiaomei/idle-candd-24-still-hi2.webp",
-  width: 1246,
-  height: 1661,
-} as const;
-
-/** 首页：小莓全身静帧和人名是一幅构图，最新动态靠在旁边。 */
-export function MediaGallery({ updates }: { updates: readonly HomeUpdate[] }) {
+/** 首页：小莓手办和人名是一幅构图，最新动态靠在旁边。 */
+export function MediaGallery({ updates, facts }: { updates: readonly HomeUpdate[]; facts: HomeChannelFacts }) {
   return (
-    <main id="main" className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-5 pb-8 sm:px-6">
-      <div className="grid grid-cols-1 items-start gap-x-10 gap-y-6 pt-4 lg:grid-cols-12 lg:pt-10">
-        <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1">
-          <p className="text-[11px] tracking-[0.18em] text-lab-primary">{profileConfig.latinName}</p>
-          <h1 className="mt-2 text-display-hero">{profileConfig.displayName}</h1>
-          <p className="mt-3 text-sm text-lab-ink-muted">{profileConfig.tags.join(" · ")}</p>
-        </div>
-
-        <figure className="lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <Link
-            href="/dafeiyu?character=xiaomei"
-            aria-label="小莓的房间"
-            className="mx-auto block w-full max-w-[20rem] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-lab-primary lg:mx-0 lg:max-w-none"
-          >
-            <img
-              src={PORTRAIT.src}
-              alt="小莓"
-              width={PORTRAIT.width}
-              height={PORTRAIT.height}
-              decoding="async"
-              fetchPriority="low"
-              className="h-auto w-full object-contain lg:max-h-[62vh] lg:w-auto"
-            />
-          </Link>
+    <main id="main" className="relative mx-auto w-full min-w-0 max-w-6xl flex-1 px-5 pb-8 sm:px-6">
+      <div aria-hidden className="hero-wash pointer-events-none absolute top-0 -z-10" />
+      <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] items-end gap-x-3 gap-y-8 pt-6 sm:grid-cols-[12.5rem_minmax(0,1fr)] sm:gap-x-4 lg:grid-cols-12 lg:items-start lg:gap-x-12 lg:pt-14">
+        <figure className="col-start-1 row-start-1 w-full min-w-0 lg:col-span-4 lg:row-span-2">
+          <HomeFigureStage />
         </figure>
 
-        <HomeFeed updates={updates} />
+        <div className="col-start-2 row-start-1 min-w-0 self-center lg:col-span-8 lg:col-start-5 lg:self-start">
+          <p className="text-[11px] tracking-[0.16em] text-lab-primary">{profileConfig.latinName}</p>
+          <h1 className="mt-3 whitespace-nowrap text-display-hero">{profileConfig.displayName}</h1>
+          <p className="mt-3 text-pretty text-sm leading-6 text-lab-ink-muted">{profileConfig.tags.join(" · ")}</p>
+          <Magnetic className="mt-5">
+            <Link
+              href="/dafeiyu?character=xiaomei"
+              className="inline-flex min-h-11 items-center rounded-full border border-lab-primary bg-lab-primary px-4 text-sm font-medium tracking-normal text-lab-canvas outline-none transition-[background-color,transform] duration-200 ease-out hover:bg-lab-primary-hover focus-visible:ring-2 focus-visible:ring-lab-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+            >
+              进小莓的房间
+            </Link>
+          </Magnetic>
+        </div>
+
+        <HomeReveal className="col-span-2 lg:col-span-8 lg:col-start-5">
+          <HomeFeed updates={updates} />
+        </HomeReveal>
       </div>
-      <HomeChannels />
+      <HomeReveal>
+        <HomeChannels facts={facts} />
+      </HomeReveal>
     </main>
   );
 }
